@@ -46,6 +46,33 @@ class ConfigChangeRecorderTest extends TestCase
         $recorder->recordSection('samjuk_security', ['samjuk_security/blocklist/enforce_mode']);
     }
 
+    public function testMaskedWebhookPathsNeedAnActualSave(): void
+    {
+        $events = $this->createMock(SecurityEventService::class);
+        $recorded = [];
+        $events->method('high')->willReturnCallback(
+            function ($type, $module, $message, $entityType, $entityId, $data) use (&$recorded) {
+                $recorded[] = $data['changes'];
+                return $this->createMock(\SamJUK\SecurityBase\Api\Data\SecurityEventInterface::class);
+            }
+        );
+        $recorder = new ConfigChangeRecorder(
+            $events,
+            $this->createMock(Session::class),
+            $this->createMock(ClientIp::class),
+            $this->createMock(LoggerInterface::class)
+        );
+        $paths = ['samjuk_security/alerting/slack_webhook_url', 'samjuk_security/alerting/webhook_url'];
+        $recorder->recordSection('samjuk_security', $paths);
+        $this->assertSame([], $recorded);
+        $recorder->collect($paths[1], 'old', '', true);
+        $recorder->recordSection('samjuk_security', [...$paths, 'samjuk_security/alerting/slack_enabled']);
+        $this->assertSame([[
+            $paths[1] => ['old' => '[redacted]', 'new' => ''],
+            'samjuk_security/alerting/slack_enabled' => ['old' => null, 'new' => null],
+        ]], $recorded);
+    }
+
     public function testNothingChangedEmitsNothing(): void
     {
         $events = $this->createMock(SecurityEventService::class);

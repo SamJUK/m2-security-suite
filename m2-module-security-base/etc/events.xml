@@ -4,6 +4,9 @@
     <event name="config_data_save_after">
         <observer name="samjuk_security_config_collect" instance="SamJUK\SecurityBase\Observer\CollectConfigValueChange"/>
     </event>
+    <event name="config_data_delete_after">
+        <observer name="samjuk_security_config_collect" instance="SamJUK\SecurityBase\Observer\CollectConfigValueChange"/>
+    </event>
     <!-- One per suite config section. A module adding a section adds its own binding. -->
     <event name="admin_system_config_changed_section_samjuk_security">
         <observer name="samjuk_security_config_watch" instance="SamJUK\SecurityBase\Observer\RecordConfigSectionChange"/>

@@ -37,6 +37,30 @@ class ConfigTest extends TestCase
         self::assertSame('Magento', $this->withValue(null)->getDiscordStoreHost());
     }
 
+    public function testWebhookUrlsSupportEncryptedStorageAndEnvironmentOverrides(): void
+    {
+        foreach (['getSlackWebhookUrl', 'getWebhookUrl'] as $getter) {
+            $url = 'https://example.invalid:8443/test?a=b';
+            $this->assertSame($url, $this->config('0:3:cipher', $url)->$getter());
+            $this->assertSame($url, $this->withValue($url)->$getter());
+            $this->assertNull($this->config('0:3:unreadable', '')->$getter());
+            $this->assertNull($this->config('0:3:bad', 'invalid')->$getter());
+            $this->assertNull($this->withValue('')->$getter());
+            $this->assertNull($this->withValue(null)->$getter());
+        }
+    }
+
+    public function testUndecryptableWebhookDisablesTheDestination(): void
+    {
+        $scope = $this->createMock(ScopeConfigInterface::class);
+        $scope->method('getValue')->willReturn('0:8443:bad');
+        $encryptor = $this->createMock(EncryptorInterface::class);
+        $encryptor->method('decrypt')->willThrowException(new \Exception('Not supported cipher version'));
+        $config = new Config($scope, $encryptor, $this->createMock(DeploymentConfig::class), new NoJitter());
+        $this->assertNull($config->getSlackWebhookUrl());
+        $this->assertNull($config->getWebhookUrl());
+    }
+
     public function testInstallSecretIsDecrypted(): void
     {
         $this->assertSame('abc123', $this->config('0:3:cipher', 'abc123')->getInstallSecret());

@@ -233,7 +233,7 @@ class Config implements JitteredConfigInterface
      */
     public function getSlackWebhookUrl(): ?string
     {
-        return $this->scopeConfig->getValue(self::XML_PATH_SLACK_WEBHOOK_URL);
+        return $this->readWebhookUrl(self::XML_PATH_SLACK_WEBHOOK_URL);
     }
 
     public function getDiscordProject(): string
@@ -278,7 +278,24 @@ class Config implements JitteredConfigInterface
      */
     public function getWebhookUrl(): ?string
     {
-        return $this->scopeConfig->getValue(self::XML_PATH_WEBHOOK_URL);
+        return $this->readWebhookUrl(self::XML_PATH_WEBHOOK_URL);
+    }
+
+    private function readWebhookUrl(string $path): ?string
+    {
+        $value = trim((string) $this->scopeConfig->getValue($path));
+        if ($value === '') {
+            return null;
+        }
+        // Environment overrides and pre-upgrade rows can already be plain URLs.
+        if (!WebhookUrl::isPlain($value)) {
+            try {
+                $value = (string) $this->encryptor->decrypt($value);
+            } catch (\Exception) {
+                return null;
+            }
+        }
+        return WebhookUrl::isPlain($value) ? $value : null;
     }
 
     /**

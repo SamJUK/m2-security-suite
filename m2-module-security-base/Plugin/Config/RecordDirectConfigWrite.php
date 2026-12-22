@@ -8,6 +8,8 @@ declare(strict_types=1);
 namespace SamJUK\SecurityBase\Plugin\Config;
 
 use Magento\Config\Model\ResourceModel\Config;
+use Magento\Framework\Encryption\EncryptorInterface;
+use SamJUK\SecurityBase\Model\WebhookUrl;
 use SamJUK\SecurityBase\Service\SelfWatch\ConfigChangeRecorder;
 
 /**
@@ -16,8 +18,17 @@ use SamJUK\SecurityBase\Service\SelfWatch\ConfigChangeRecorder;
 class RecordDirectConfigWrite
 {
     public function __construct(
-        private readonly ConfigChangeRecorder $recorder
+        private readonly ConfigChangeRecorder $recorder,
+        private readonly EncryptorInterface $encryptor
     ) {
+    }
+
+    public function beforeSaveConfig(Config $subject, $path, $value, ...$scope): ?array
+    {
+        if (!in_array($path, WebhookUrl::PATHS, true) || !WebhookUrl::isPlain((string) $value)) {
+            return null;
+        }
+        return [$path, $this->encryptor->encrypt(trim($value)), ...$scope];
     }
 
     public function afterSaveConfig(Config $subject, $result, $path, $value = null)

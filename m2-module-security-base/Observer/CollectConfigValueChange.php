@@ -23,17 +23,19 @@ class CollectConfigValueChange implements ObserverInterface
     public function execute(Observer $observer): void
     {
         $value = $observer->getEvent()->getData('config_data');
-        if (!$value instanceof Value
-            || !ConfigChangeRecorder::isSuitePath((string) $value->getPath())
-            || !$value->isValueChanged()
-        ) {
+        if (!$value instanceof Value || !ConfigChangeRecorder::isSuitePath((string) $value->getPath())) {
+            return;
+        }
+
+        $deleted = $observer->getEvent()->getName() === 'config_data_delete_after';
+        if (!$deleted && !$value->isValueChanged()) {
             return;
         }
 
         $this->recorder->collect(
             (string) $value->getPath(),
             $value->getOldValue(),
-            $value->getValue(),
+            $deleted ? null : $value->getValue(),
             $value instanceof Encrypted
         );
     }
