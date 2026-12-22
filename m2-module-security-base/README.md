@@ -10,7 +10,7 @@ It monitors the blocklist by default and starts with all alert channels off.
 |---|---|
 | **View Setup and Operational Health** | **Security > Getting Started** |
 | Also grant **View Security Events** | The same checks on **Security > Dashboard** |
-| **Send Test Alerts** | Send a [direct test](USAGE.md#test-delivery) to an enabled email, Slack or webhook destination |
+| **Send Test Alerts** | Send a [direct test](USAGE.md#test-delivery) to an enabled email, Slack, Discord or webhook destination |
 | **Download Diagnostics** | Save a JSON summary locally |
 
 Configuration, drift reviews and the hardening scorecard have separate permissions.
@@ -130,8 +130,10 @@ Forward events to an independent host through JSON Lines export or a webhook and
 
 ## Alerting
 
-Email and Slack start at HIGH severity and the JSON webhook starts at MEDIUM.
-Slack supports incoming webhooks, including Discord’s `/slack` endpoint.
+Email, Slack and Discord start at HIGH severity and the JSON webhook starts at MEDIUM.
+Slack and Discord share one destination and threshold.
+[Configure Discord](USAGE.md#test-delivery) to show the project, environment, severity, a short message, module and UTC time.
+Existing Discord URLs ending in `/slack` use the compact format on the next delivery, including queued alerts.
 The JSON webhook includes a signature when a secret is set.
 
 `AlertService::processEvent()` queues eligible events.
@@ -143,7 +145,7 @@ The cron job `samjuk_security_alert_dispatch` runs every minute and processes up
 - It cancels a queued alert if the channel is disabled when it claims the alert.
 - A failed alert raises HIGH `alert.channel.failed` for that channel at most once an hour.
 
-With `samjuk_security/alerting/critical_sync` on (the default), the dispatcher attempts CRITICAL Slack and webhook deliveries immediately.
+With `samjuk_security/alerting/critical_sync` on (the default), the dispatcher attempts CRITICAL Slack, Discord and webhook deliveries immediately.
 Email always waits for cron.
 
 ### Per-channel limits

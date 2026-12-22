@@ -16,6 +16,27 @@ use SamJUK\SecurityBase\Test\Unit\Fake\NoJitter;
 
 class ConfigTest extends TestCase
 {
+    public function testDiscordLabelsAndSyntheticHostname(): void
+    {
+        $scope = $this->createMock(ScopeConfigInterface::class);
+        $scope->method('getValue')->willReturnMap([
+            ['samjuk_security/alerting/discord_project', 'default', null, ' Shop '],
+            ['samjuk_security/alerting/discord_environment', 'default', null, ' Staging '],
+            ['web/secure/base_url', 'default', null, '{{base_url}}'],
+            ['web/unsecure/base_url', 'default', null, 'http://shop.example.test/store/'],
+        ]);
+        $config = new Config(
+            $scope,
+            $this->createMock(EncryptorInterface::class),
+            $this->createMock(DeploymentConfig::class),
+            new NoJitter()
+        );
+        self::assertSame('Shop', $config->getDiscordProject());
+        self::assertSame('Staging', $config->getDiscordEnvironment());
+        self::assertSame('shop.example.test', $config->getDiscordStoreHost());
+        self::assertSame('Magento', $this->withValue(null)->getDiscordStoreHost());
+    }
+
     public function testInstallSecretIsDecrypted(): void
     {
         $this->assertSame('abc123', $this->config('0:3:cipher', 'abc123')->getInstallSecret());
