@@ -159,9 +159,10 @@
                     <label>Enable Slack or Discord Alerts</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
-                <field id="slack_webhook_url" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                <field id="slack_webhook_url" translate="label comment" type="obscure" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Slack or Discord Webhook URL</label>
                     <comment>Use a Slack or Discord webhook. Discord URLs ending in /slack also work.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
                     <depends>
                         <field id="slack_enabled">1</field>
                     </depends>
@@ -194,9 +195,10 @@
                     <label>Enable Webhook Alerts</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
-                <field id="webhook_url" translate="label comment" type="text" sortOrder="100" showInDefault="1" showInWebsite="0" showInStore="0">
+                <field id="webhook_url" translate="label comment" type="obscure" sortOrder="100" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Webhook URL</label>
                     <comment>URL to receive JSON POST requests for security events</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
                     <depends>
                         <field id="webhook_enabled">1</field>
                     </depends>

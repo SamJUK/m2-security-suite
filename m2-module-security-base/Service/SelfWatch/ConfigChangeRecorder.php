@@ -9,6 +9,8 @@ namespace SamJUK\SecurityBase\Service\SelfWatch;
 
 use Magento\Backend\Model\Auth\Session as AuthSession;
 use Psr\Log\LoggerInterface;
+use SamJUK\SecurityBase\Model\Config;
+use SamJUK\SecurityBase\Model\WebhookUrl;
 use SamJUK\SecurityBase\Service\ClientIp;
 use SamJUK\SecurityBase\Service\SecurityEventService;
 
@@ -21,6 +23,11 @@ class ConfigChangeRecorder
 {
     public const PREFIX = 'samjuk_security';
     public const EVENT = 'suite.config.changed';
+    private const ENCRYPTED_PATHS = [
+        ...WebhookUrl::PATHS,
+        Config::XML_PATH_INSTALL_SECRET,
+        Config::XML_PATH_WEBHOOK_SECRET,
+    ];
     private const MASK = '[redacted]';
     private const SENSITIVE = '/secret|password|token|api_?key|webhook_url/i';
 
@@ -55,6 +62,10 @@ class ConfigChangeRecorder
     {
         $changes = [];
         foreach ($changedPaths as $path) {
+            // Magento lists masked fields as changed even when the encrypted backend skips the save.
+            if (in_array($path, self::ENCRYPTED_PATHS, true) && !isset($this->pending[$path])) {
+                continue;
+            }
             $changes[$path] = $this->pending[$path] ?? ['old' => null, 'new' => null];
         }
         foreach ($this->pending as $path => $change) {

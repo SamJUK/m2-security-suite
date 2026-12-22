@@ -12,7 +12,13 @@ use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\App\State;
 use Magento\Framework\Module\Manager;
 use Magento\Framework\ObjectManager\ConfigLoaderInterface;
+use Magento\Config\Model\Config\Backend\Encrypted;
 use Magento\Config\Model\Config\Structure;
+use Magento\Config\Model\Config\TypePool;
+use Magento\Framework\App\Config\ReinitableConfigInterface;
+use Magento\Framework\App\Config\Storage\WriterInterface;
+use SamJUK\SecurityBase\Model\Config as BaseConfig;
+use SamJUK\SecurityBase\Setup\Patch\Data\EncryptWebhookUrls;
 use SamJUK\SecurityAudit\Provider\AclRoleProvider;
 use SamJUK\SecurityAudit\Provider\AdminUserProvider;
 use SamJUK\SecurityAudit\Provider\ConfigProvider;
@@ -344,3 +350,80 @@ try {
     $db->rollBack();
 }
 check(!$drifts->get($driftId), 'Fixture rollback failed');
+
+$paths = [
+    BaseConfig::XML_PATH_SLACK_WEBHOOK_URL => 'getSlackWebhookUrl',
+    BaseConfig::XML_PATH_WEBHOOK_URL => 'getWebhookUrl',
+];
+$table = $resource->getTableName('core_config_data');
+$read = static fn (string $path) => $db->fetchOne(
+    $db->select()->from($table, 'value')->where('scope = ?', 'default')->where('scope_id = ?', 0)->where('path = ?', $path)
+);
+$settings = $objects->get(ReinitableConfigInterface::class);
+$base = $objects->get(BaseConfig::class);
+$db->beginTransaction();
+try {
+    foreach ($paths as $path => $getter) {
+        $field = $structure->getElement($path);
+        check($field->getType() === 'obscure' && $field->getBackendModel() instanceof Encrypted, "Unmasked $path");
+        check($objects->get(TypePool::class)->isPresent($path, TypePool::TYPE_SENSITIVE), "Exportable $path");
+        $db->insertOnDuplicate($table, [
+            'scope' => 'default', 'scope_id' => 0, 'path' => $path, 'value' => "https://example.invalid/$getter",
+        ], ['value']);
+    }
+    $events = $resource->getTableName('samjuk_security_events');
+    $countChanges = static fn () => (int) $db->fetchOne(
+        $db->select()->from($events, ['COUNT(*)'])->where('event_type = ?', 'suite.config.changed')
+    );
+    $patch = $objects->create(EncryptWebhookUrls::class);
+    $patch->apply();
+    $encrypted = array_map($read, array_keys($paths));
+    $patch->apply();
+    check($encrypted === array_map($read, array_keys($paths)), 'Repeat migration changed ciphertext');
+    $before = $countChanges();
+    $form = $objects->create(\Magento\Config\Model\Config::class);
+    foreach ([...array_keys($paths), BaseConfig::XML_PATH_INSTALL_SECRET, BaseConfig::XML_PATH_WEBHOOK_SECRET] as $path) {
+        $form->setDataByPath($path, '******');
+    }
+    $form->save();
+    check($countChanges() === $before, 'Unchanged encrypted fields triggered an alert');
+    foreach ($paths as $path => $getter) {
+        $url = "https://example.invalid/$getter";
+        check($read($path) !== $url && $base->$getter() === $url, "Migration failed for $path");
+        $save = static function (string $value) use ($objects, $path, $settings): void {
+            $admin = $objects->create(\Magento\Config\Model\Config::class);
+            $admin->setDataByPath($path, $value);
+            $admin->save();
+            $settings->reinit();
+        };
+        $before = $countChanges();
+        $save($url . '/admin');
+        check($countChanges() === $before + 1, "Missing replacement alert for $path");
+        $saved = $read($path);
+        check($saved !== $url . '/admin' && $base->$getter() === $url . '/admin', "Admin save failed for $path");
+        $save('******');
+        check($countChanges() === $before + 1, "Mask triggered an alert for $path");
+        check($saved === $read($path) && $base->$getter() === $url . '/admin', "Mask replaced $path");
+        $save('');
+        check($countChanges() === $before + 2, "Missing clear alert for $path");
+        check(!$read($path) && $base->$getter() === null, "Admin clear failed for $path");
+        $writer = $objects->get(WriterInterface::class);
+        $writer->save($path, $url . '/new');
+        $settings->reinit();
+        check($read($path) !== $url . '/new' && $base->$getter() === $url . '/new', "Direct save failed for $path");
+        $before = $countChanges();
+        $reset = $objects->create(\Magento\Config\Model\Config::class);
+        $reset->setSection('samjuk_security');
+        $field = basename($path);
+        $reset->setGroups(['alerting' => ['fields' => [$field => ['inherit' => 1]]]]);
+        $reset->save();
+        check($read($path) === false && $countChanges() === $before + 1, "Missing reset alert for $path");
+        $writer->save($path, $url);
+        $writer->save($path, '');
+        $settings->reinit();
+        check($base->$getter() === null, "Could not clear $path");
+    }
+} finally {
+    $db->rollBack();
+    $settings->reinit();
+}

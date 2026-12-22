@@ -134,6 +134,10 @@ Email, Slack and Discord start at HIGH severity and the JSON webhook starts at M
 Slack and Discord share one destination and threshold.
 [Configure Discord](USAGE.md#test-delivery) to show the project, environment, severity, a short message, module and UTC time.
 Existing Discord URLs ending in `/slack` use the compact format on the next delivery, including queued alerts.
+Magento masks both URLs in Admin and encrypts them in the database.
+Run `bin/magento setup:upgrade` to encrypt existing URLs.
+Keep the matching Magento encryption key. If you roll back to v0.0.3, restore the original webhook settings before restarting alert delivery.
+Keep old backups and configuration exports private, as they may contain the original URLs.
 The JSON webhook includes a signature when a secret is set.
 
 `AlertService::processEvent()` queues eligible events.
