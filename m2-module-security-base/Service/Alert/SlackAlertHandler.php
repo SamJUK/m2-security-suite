@@ -90,7 +90,19 @@ class SlackAlertHandler implements ChannelInterface
         if (!$url) {
             throw new \RuntimeException('Slack webhook URL is not configured');
         }
-        $this->httpPoster->post($url, (string) json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        // Convert at delivery so previously queued alerts and retries use the current destination.
+        $discord = DiscordMessage::endpoint($url);
+        if ($discord !== null) {
+            if (!isset($payload['attachments'][0]['fields'], $payload['attachments'][0]['ts'])) {
+                throw new \RuntimeException('Missing Discord alert data');
+            }
+            $url = $discord;
+            $payload = DiscordMessage::fromAttachment($payload['attachments'][0], $this->config);
+        }
+        $this->httpPoster->post(
+            $url,
+            json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR)
+        );
     }
 
     public static function escape(string $text): string

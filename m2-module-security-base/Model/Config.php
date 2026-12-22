@@ -236,6 +236,27 @@ class Config implements JitteredConfigInterface
         return $this->scopeConfig->getValue(self::XML_PATH_SLACK_WEBHOOK_URL);
     }
 
+    public function getDiscordProject(): string
+    {
+        return trim((string) $this->scopeConfig->getValue('samjuk_security/alerting/discord_project'));
+    }
+
+    public function getDiscordEnvironment(): string
+    {
+        return trim((string) $this->scopeConfig->getValue('samjuk_security/alerting/discord_environment'));
+    }
+
+    public function getDiscordStoreHost(): string
+    {
+        foreach (['web/secure/base_url', 'web/unsecure/base_url'] as $path) {
+            $host = parse_url((string) $this->scopeConfig->getValue($path), PHP_URL_HOST);
+            if ($host) {
+                return $host;
+            }
+        }
+        return 'Magento';
+    }
+
     /**
      * Get minimum severity for Slack alerts
      */

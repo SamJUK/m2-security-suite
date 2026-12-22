@@ -156,19 +156,34 @@
 
                 <!-- Slack Alerts -->
                 <field id="slack_enabled" translate="label" type="select" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Enable Slack Alerts</label>
+                    <label>Enable Slack or Discord Alerts</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
                 <field id="slack_webhook_url" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Slack Webhook URL</label>
-                    <comment>Incoming webhook URL from Slack</comment>
+                    <label>Slack or Discord Webhook URL</label>
+                    <comment>Use a Slack or Discord webhook. Discord URLs ending in /slack also work.</comment>
                     <depends>
                         <field id="slack_enabled">1</field>
                     </depends>
                 </field>
                 <field id="slack_severity_threshold" translate="label" type="select" sortOrder="80" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Slack Severity Threshold</label>
+                    <label>Slack or Discord Severity Threshold</label>
                     <source_model>SamJUK\SecurityBase\Model\Config\Source\Severity</source_model>
+                    <depends>
+                        <field id="slack_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="discord_project" translate="label comment" type="text" sortOrder="82" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Discord Project</label>
+                    <comment>Leave blank to show the store hostname.</comment>
+                    <depends>
+                        <field id="slack_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="discord_environment" translate="label comment" type="text" sortOrder="84" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Discord Environment</label>
+                    <comment>Optional, for example Production or Staging.</comment>
                     <depends>
                         <field id="slack_enabled">1</field>
                     </depends>
@@ -205,7 +220,7 @@
                 <field id="critical_sync" translate="label comment" type="select" sortOrder="130" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Send CRITICAL Alerts Immediately</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment>Slack and webhook deliver CRITICAL alerts inline (3s connect, 5s total) as well as queueing them. Everything else is sent by cron within a minute.</comment>
+                    <comment>Try CRITICAL Slack, Discord and JSON webhook alerts immediately (3s to connect, 5s total). Cron handles retries and other alerts.</comment>
                 </field>
                 <field id="cap_per_window" translate="label comment" type="text" sortOrder="140" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Alert Cap per Channel</label>

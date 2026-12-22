@@ -62,6 +62,17 @@ bin/magento security:events:cleanup --dry-run
 
 ## Test delivery
 
+For Discord, turn on **Enable Slack or Discord Alerts** under **Security Base > Alerting** and paste the Discord webhook URL into **Slack or Discord Webhook URL**.
+Set **Discord Project** and **Discord Environment** to distinguish deployments in a shared channel.
+For example, “Shop” and “Staging” appear as **Shop · Staging**.
+A blank project uses the event’s store hostname, then the configured base URL host for tests and digests, then “Magento”.
+A blank environment adds no label.
+
+Save the settings and test with `--channel=slack`.
+Discord shows up to 240 characters of the message.
+The suite requests delivery confirmation unless the URL already specifies `wait`.
+Open **Security > Security Events** for the full event.
+
 Disabling the suite pauses automatic alerts, digests and outgoing heartbeats.
 Pending alerts may resume when re-enabled.
 Manual tests still run.
