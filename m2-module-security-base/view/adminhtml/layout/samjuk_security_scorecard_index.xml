@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <title>Hardening Scorecard</title>
+        <css src="SamJUK_SecurityBase::css/security.css"/>
+        <css src="SamJUK_SecurityBase::css/scorecard.css"/>
+    </head>
+    <body>
+        <attribute name="class" value="samjuk-security-page"/>
+        <referenceContainer name="content">
+            <block class="SamJUK\SecurityBase\Block\Adminhtml\Scorecard"
+                   name="samjuk.security.scorecard"
+                   template="SamJUK_SecurityBase::scorecard.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

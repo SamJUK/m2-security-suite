@@ -1,0 +1,97 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/** @var \SamJUK\SecurityCsp\Block\Adminhtml\Inventory $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$scripts = $block->getScripts();
+$items = $block->getOtherItems();
+$approveUrl = $block->getApproveUrl();
+$renderApprove = function (string $type, array $row) use ($block, $escaper, $approveUrl): string {
+    if ($row['status'] === 'approved') {
+        return $escaper->escapeHtml(__('Approved by %1 at %2', $row['approved_by'], $row['approved_at']))
+            . '<br><em>' . $escaper->escapeHtml((string) $row['justification']) . '</em>';
+    }
+    if ($row['status'] === 'removed') {
+        return $escaper->escapeHtml(__('No longer on the page'));
+    }
+    $id = (int) ($type === 'baseline' ? $row['baseline_id'] : $row['script_id']);
+    return '<form method="post" action="' . $escaper->escapeUrl($approveUrl) . '">'
+        . '<input type="hidden" name="form_key" value="' . $escaper->escapeHtmlAttr($block->getFormKey()) . '">'
+        . '<input type="hidden" name="type" value="' . $escaper->escapeHtmlAttr($type) . '">'
+        . '<input type="hidden" name="id" value="' . $id . '">'
+        . '<input type="text" class="admin__control-text" name="justification" required aria-label="'
+        . $escaper->escapeHtmlAttr(__('Approval justification')) . '" placeholder="'
+        . $escaper->escapeHtmlAttr(__('Justification')) . '"'
+        . ($row['justification'] ? ' value="' . $escaper->escapeHtmlAttr($row['justification']) . '"' : '') . '> '
+        . '<button type="submit" class="action-secondary">' . $escaper->escapeHtml(__('Approve')) . '</button></form>';
+};
+?>
+<div class="samjuk-security-report">
+<p><?= $escaper->escapeHtml(__('Review scripts, headers and event handlers found on payment pages. Scripts include blocked requests from CSP reports.')) ?></p>
+<p><?= $escaper->escapeHtml(__('Export PCI DSS 6.4.3 evidence with')) ?> <code>bin/magento security:csp:inventory --export=csv</code></p>
+<h2><?= $escaper->escapeHtml(__('Scripts')) ?></h2>
+<?php if (!$scripts): ?>
+    <p class="security-empty"><?= $escaper->escapeHtml(__('No scripts recorded yet. Check the page scan configuration and CSP report URI.')) ?></p>
+<?php else: ?>
+<div class="security-scroll" tabindex="0">
+<table class="data-grid security-inventory">
+    <thead>
+    <tr>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Route')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Script')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Source')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('First / last seen (UTC)')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Approval')) ?></th>
+    </tr>
+    </thead>
+    <tbody>
+    <?php foreach ($scripts as $row): ?>
+        <tr>
+            <td><code><?= $escaper->escapeHtml($row['route']) ?></code></td>
+            <td>
+                <?php if ($row['kind'] === 'inline'): ?>
+                    <?= $escaper->escapeHtml(__('Inline')) ?> <code><?= $escaper->escapeHtml(substr((string) $row['inline_hash'], 0, 16)) ?></code><br>
+                    <code><?= $escaper->escapeHtml((string) $row['preview']) ?></code>
+                <?php else: ?>
+                    <code><?= $escaper->escapeHtml($row['src_host'] . $row['src_path']) ?></code>
+                <?php endif; ?>
+            </td>
+            <td><?= $escaper->escapeHtml($row['source']) ?></td>
+            <td><?= $escaper->escapeHtml($row['first_seen']) ?><br><?= $escaper->escapeHtml($row['last_seen']) ?></td>
+            <td><?= /* @noEscape */ $renderApprove('script', $row) ?></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+</div>
+<?php endif; ?>
+<h2><?= $escaper->escapeHtml(__('Headers and event handlers')) ?></h2>
+<?php if (!$items): ?>
+    <p class="security-empty"><?= $escaper->escapeHtml(__('No headers or event handlers recorded yet. These appear after a page scan finds them.')) ?></p>
+<?php else: ?>
+<div class="security-scroll" tabindex="0">
+<table class="data-grid security-inventory">
+    <thead>
+    <tr>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Route')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Item')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('First / last seen (UTC)')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Approval')) ?></th>
+    </tr>
+    </thead>
+    <tbody>
+    <?php foreach ($items as $row): ?>
+        <tr>
+            <td><code><?= $escaper->escapeHtml($row['route']) ?></code></td>
+            <td><code><?= $escaper->escapeHtml(mb_strimwidth((string) $row['preview'], 0, 300, '…')) ?></code></td>
+            <td><?= $escaper->escapeHtml($row['first_seen']) ?><br><?= $escaper->escapeHtml($row['last_seen']) ?></td>
+            <td><?= /* @noEscape */ $renderApprove('baseline', $row) ?></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+</div>
+<?php endif; ?>
+</div>

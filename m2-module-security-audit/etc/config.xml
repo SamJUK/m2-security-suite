@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <samjuk_security_audit>
+            <scan>
+                <schedule>*/15 * * * *</schedule>
+            </scan>
+            <drift>
+                <auto_accept_via_magento>1</auto_accept_via_magento>
+                <default_severity>HIGH</default_severity>
+                <extra_config_paths/>
+            </drift>
+            <content>
+                <trusted_hosts/>
+            </content>
+        </samjuk_security_audit>
+    </default>
+</config>

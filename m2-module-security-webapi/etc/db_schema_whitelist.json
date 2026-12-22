@@ -1,0 +1,33 @@
+{
+    "samjuk_security_api_allowed_ips": {
+        "column": {
+            "rule_id": true,
+            "integration_id": true,
+            "ip_cidr": true,
+            "description": true,
+            "is_active": true,
+            "created_at": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_API_ALLOWED_IPS_INTEGRATION_ID": true,
+            "SAMJUK_SECURITY_API_ALLOWED_IPS_IS_ACTIVE": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "samjuk_security_webapi_integration_ip_seen": {
+        "column": {
+            "integration_id": true,
+            "ip": true,
+            "first_seen": true,
+            "last_seen": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_WEBAPI_INTEGRATION_IP_SEEN_LAST_SEEN": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

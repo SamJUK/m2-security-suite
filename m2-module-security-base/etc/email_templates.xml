@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <template id="samjuk_security_alerting_email_template"
+              label="Security Alert"
+              file="security_alert.html"
+              type="html"
+              module="SamJUK_SecurityBase"
+              area="adminhtml"/>
+</config>

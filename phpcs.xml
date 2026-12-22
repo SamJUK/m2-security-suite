@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<ruleset name="m2-suite-security">
+    <description>Magento 2 coding standard for the security suite.</description>
+    <file>m2-module-security-account</file>
+    <file>m2-module-security-audit</file>
+    <file>m2-module-security-base</file>
+    <file>m2-module-security-csp</file>
+    <file>m2-module-security-fraud</file>
+    <file>m2-module-security-integrity</file>
+    <file>m2-module-security-ratelimit</file>
+    <file>m2-module-security-webapi</file>
+    <exclude-pattern>*/Test/*</exclude-pattern>
+    <arg name="extensions" value="php,phtml"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <rule ref="Magento2">
+        <!-- Filesystem and DNS probes that may race a deploy or hit an unreadable file are silenced
+             on purpose: Magento's developer-mode handler turns the warning into an exception, and
+             the suite fails open on infrastructure faults. Each call checks its return value. -->
+        <exclude name="Generic.PHP.NoSilencedErrors"/>
+    </rule>
+</ruleset>

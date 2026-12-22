@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="samjuk_security_alert_dispatch"
+             instance="SamJUK\SecurityBase\Cron\AlertDispatch"
+             method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="samjuk_security_heartbeat"
+             instance="SamJUK\SecurityBase\Cron\Heartbeat"
+             method="execute">
+            <config_path>samjuk_security/heartbeat/schedule</config_path>
+        </job>
+        <job name="samjuk_security_module_state_watch"
+             instance="SamJUK\SecurityBase\Cron\ModuleStateWatch"
+             method="execute">
+            <schedule>23 4 * * *</schedule>
+        </job>
+        <job name="samjuk_security_retention_cleanup"
+             instance="SamJUK\SecurityBase\Cron\RetentionCleanup"
+             method="execute">
+            <schedule>0 3 * * *</schedule>
+        </job>
+        <job name="samjuk_security_hardening_weekly_audit"
+             instance="SamJUK\SecurityBase\Cron\ScorecardAudit"
+             method="execute">
+            <schedule>0 6 * * 1</schedule>
+        </job>
+    </group>
+</config>

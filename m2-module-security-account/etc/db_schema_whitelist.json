@@ -1,0 +1,28 @@
+{
+    "samjuk_security_account_attempt": {
+        "column": {
+            "attempt_id": true,
+            "kind": true,
+            "action": true,
+            "outcome": true,
+            "username_hash": true,
+            "username": true,
+            "email_domain": true,
+            "user_id": true,
+            "ip": true,
+            "ip_prefix": true,
+            "user_agent_hash": true,
+            "channel": true,
+            "created_at": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_ACCOUNT_ATTEMPT_ACTION_KIND_OUTCOME_CREATED_AT": true,
+            "SAMJUK_SECURITY_ACCOUNT_ATTEMPT_IP_CREATED_AT": true,
+            "SAMJUK_SECURITY_ACCOUNT_ATTEMPT_USERNAME_HASH_CREATED_AT": true,
+            "SAMJUK_SECURITY_ACCOUNT_ATTEMPT_EMAIL_DOMAIN_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

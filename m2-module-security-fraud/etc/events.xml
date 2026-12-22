@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="sales_model_service_quote_submit_failure">
+        <observer name="samjuk_security_fraud_submit_failure" instance="SamJUK\SecurityFraud\Observer\SubmitFailure"/>
+    </event>
+    <event name="checkout_submit_all_after">
+        <observer name="samjuk_security_fraud_submit_after" instance="SamJUK\SecurityFraud\Observer\SubmitAfter"/>
+    </event>
+    <event name="admin_system_config_changed_section_samjuk_security_fraud">
+        <observer name="samjuk_security_config_watch" instance="SamJUK\SecurityBase\Observer\RecordConfigSectionChange"/>
+    </event>
+</config>

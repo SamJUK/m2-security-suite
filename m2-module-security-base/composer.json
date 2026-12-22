@@ -1,0 +1,50 @@
+{
+    "name": "samjuk/m2-module-security-base",
+    "description": "Shared core of the SamJUK Magento 2 security suite: hash-chained event log, blocklist and allowlist with CIDR and IPv6, trusted-proxy IP resolution, async alerting, heartbeat, hardening scorecard and admin UI",
+    "type": "magento2-module",
+    "license": "OSL-3.0",
+    "authors": [
+        {
+            "name": "Sam James",
+            "email": "sam@samjuk.com"
+        }
+    ],
+    "keywords": [
+        "magento2",
+        "security",
+        "monitoring",
+        "alerting",
+        "blocklist"
+    ],
+    "require": {
+        "php": "^8.2 || ^8.3 || ^8.4",
+        "magento/framework": "^103.0.7",
+        "magento/module-backend": "^102.0.7",
+        "magento/module-cms": "^104.0.7",
+        "magento/module-config": "^101.2.7",
+        "magento/module-cron": "^100.4.7",
+        "magento/module-email": "^101.1.7",
+        "magento/module-store": "^101.1.7",
+        "magento/module-ui": "^101.2.7"
+    },
+    "replace": {
+        "samjuk/m2-module-security-dashboard": "*",
+        "samjuk/m2-module-security-hardening": "*",
+        "samjuk/m2-module-security-trends": "*",
+        "samjuk/m2-module-security-geomap": "*",
+        "samjuk/m2-module-security-threejs": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "SamJUK\\SecurityBase\\": ""
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-master": "0.0.x-dev"
+        }
+    }
+}

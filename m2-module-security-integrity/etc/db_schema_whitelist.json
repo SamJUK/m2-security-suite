@@ -1,0 +1,64 @@
+{
+    "samjuk_security_integrity_tripwire_seen": {
+        "column": {
+            "seen_id": true,
+            "path": true,
+            "hash": true,
+            "reason": true,
+            "size": true,
+            "mtime": true,
+            "first_seen": true,
+            "last_seen": true,
+            "last_alerted_at": true,
+            "acknowledged": true,
+            "acknowledged_by": true,
+            "acknowledged_at": true,
+            "note": true,
+            "quarantined_to": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SAMJUK_SECURITY_INTEGRITY_TRIPWIRE_SEEN_PATH": true
+        }
+    },
+    "samjuk_security_integrity_manifest": {
+        "column": {
+            "manifest_id": true,
+            "path": true,
+            "hash": true,
+            "size": true,
+            "mode": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SAMJUK_SECURITY_INTEGRITY_MANIFEST_PATH": true
+        }
+    },
+    "samjuk_security_integrity_drift": {
+        "column": {
+            "drift_id": true,
+            "source": true,
+            "path": true,
+            "kind": true,
+            "severity": true,
+            "before_hash": true,
+            "after_hash": true,
+            "size": true,
+            "mtime": true,
+            "detail": true,
+            "detected_at": true,
+            "status": true,
+            "note": true,
+            "acknowledged_by": true,
+            "acknowledged_at": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_INTEGRITY_DRIFT_SOURCE_PATH_STATUS": true,
+            "SAMJUK_SECURITY_INTEGRITY_DRIFT_STATUS_DETECTED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

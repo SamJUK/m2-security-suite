@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <!-- Global, so CLI, cron and API saves are seen as well as the admin. -->
+    <event name="admin_user_save_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\AdminUserSave"/>
+    </event>
+    <event name="admin_user_save_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\AdminUserSave"/>
+    </event>
+    <event name="authorization_roles_save_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\RoleChange"/>
+    </event>
+    <event name="authorization_roles_save_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\RoleChange"/>
+    </event>
+    <event name="authorization_roles_delete_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\RoleChange"/>
+    </event>
+    <event name="authorization_roles_delete_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\RoleChange"/>
+    </event>
+    <event name="config_data_save_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ConfigValueChange"/>
+    </event>
+    <event name="config_data_save_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ConfigValueChange"/>
+    </event>
+    <event name="config_data_delete_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ConfigValueChange"/>
+    </event>
+    <event name="config_data_delete_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ConfigValueChange"/>
+    </event>
+    <event name="cms_block_save_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="cms_block_save_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="cms_block_delete_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="cms_block_delete_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="cms_page_save_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="cms_page_save_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="cms_page_delete_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="cms_page_delete_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="widget_widget_instance_save_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="widget_widget_instance_save_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="widget_widget_instance_delete_before">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="widget_widget_instance_delete_after">
+        <observer name="samjuk_security_audit" instance="SamJUK\SecurityAudit\Observer\ContentChange"/>
+    </event>
+    <event name="admin_system_config_changed_section_samjuk_security_audit">
+        <observer name="samjuk_security_config_watch" instance="SamJUK\SecurityBase\Observer\RecordConfigSectionChange"/>
+    </event>
+</config>

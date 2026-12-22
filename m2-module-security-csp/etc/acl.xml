@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="SamJUK_SecurityBase::security">
+                    <resource id="SamJUK_SecurityCsp::reports" title="View CSP Reports" sortOrder="60">
+                        <resource id="SamJUK_SecurityCsp::acknowledge" title="Acknowledge CSP Origins" sortOrder="10"/>
+                    </resource>
+                    <resource id="SamJUK_SecurityCsp::inventory" title="Payment Page Inventory: View and Approve" sortOrder="61"/>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

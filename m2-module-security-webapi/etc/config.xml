@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <samjuk_security_webapi>
+            <inspector>
+                <rule_php_class_reference>log</rule_php_class_reference>
+                <rule_serialized_object>log</rule_serialized_object>
+                <rule_template_directive>log</rule_template_directive>
+                <rule_xml_entity>log</rule_xml_entity>
+                <rule_php_code>log</rule_php_code>
+                <rule_suspicious_keys>log</rule_suspicious_keys>
+                <rule_oversized_anonymous_body>log</rule_oversized_anonymous_body>
+                <suspicious_keys>customerRepository
+delegatedStorage
+session
+sourceData
+styles
+__proto__</suspicious_keys>
+                <inspect_trusted>0</inspect_trusted>
+                <path_allowlist/>
+            </inspector>
+            <guest_cart_order>
+                <mode>off</mode>
+            </guest_cart_order>
+            <integration_allowlist>
+                <mode>log</mode>
+                <new_ip_mode>log</new_ip_mode>
+            </integration_allowlist>
+            <graphql_guards>
+                <enforce_with_detail>1</enforce_with_detail>
+            </graphql_guards>
+            <cart_velocity>
+                <mode>log</mode>
+            </cart_velocity>
+        </samjuk_security_webapi>
+    </default>
+</config>

@@ -1,0 +1,6 @@
+.github/ci/vendor/
+.github/ci/composer.lock
+/.claude/
+/dist/
+/vendor/
+/composer.lock

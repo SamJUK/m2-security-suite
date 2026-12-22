@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="SamJUK_SecurityIntegrity::drift"
+             title="Integrity Drift"
+             translate="title"
+             module="SamJUK_SecurityIntegrity"
+             sortOrder="45"
+             parent="SamJUK_SecurityBase::security_menu"
+             action="samjuk_security/integrity_drift/index"
+             resource="SamJUK_SecurityIntegrity::view"/>
+    </menu>
+</config>

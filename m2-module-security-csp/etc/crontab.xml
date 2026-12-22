@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="samjuk_security_csp_page_scan" instance="SamJUK\SecurityCsp\Cron\PageScan" method="execute">
+            <config_path>samjuk_security_csp/page_scan/schedule</config_path>
+        </job>
+        <job name="samjuk_security_csp_mode_guard" instance="SamJUK\SecurityCsp\Cron\ModeGuard" method="execute">
+            <schedule>*/15 * * * *</schedule>
+        </job>
+        <job name="samjuk_security_csp_housekeeping" instance="SamJUK\SecurityCsp\Cron\Housekeeping" method="execute">
+            <schedule>41 2 * * *</schedule>
+        </job>
+    </group>
+</config>

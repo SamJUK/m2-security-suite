@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="SamJUK_SecurityBase::security">
+                    <resource id="SamJUK_SecurityIntegrity::view" title="View Integrity Drift" sortOrder="45">
+                        <resource id="SamJUK_SecurityIntegrity::acknowledge" title="Acknowledge Integrity Drift" sortOrder="10"/>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

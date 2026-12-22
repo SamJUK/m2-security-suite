@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="samjuk_security_integrity_tripwire" instance="SamJUK\SecurityIntegrity\Cron\Tripwire" method="execute">
+            <config_path>samjuk_security_integrity/tripwire/schedule</config_path>
+        </job>
+        <job name="samjuk_security_integrity_scan" instance="SamJUK\SecurityIntegrity\Cron\Scan" method="execute">
+            <config_path>samjuk_security_integrity/manifest/schedule</config_path>
+        </job>
+    </group>
+</config>

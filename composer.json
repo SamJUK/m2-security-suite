@@ -1,0 +1,122 @@
+{
+    "name": "samjuk/m2-security-suite",
+    "description": "Security monitoring, change auditing and request controls for Magento 2",
+    "type": "library",
+    "license": "OSL-3.0",
+    "authors": [
+        {
+            "name": "Sam James",
+            "email": "sam@samjuk.com"
+        }
+    ],
+    "keywords": [
+        "magento2",
+        "security",
+        "audit",
+        "monitoring"
+    ],
+    "require": {
+        "php": "^8.2",
+        "magento/framework": "^103.0.7",
+        "magento/module-authorization": "^100.4.7",
+        "magento/module-backend": "^102.0.7",
+        "magento/module-catalog": "^104.0.7",
+        "magento/module-checkout": "^100.4.7",
+        "magento/module-cms": "^104.0.7",
+        "magento/module-config": "^101.2.7",
+        "magento/module-cron": "^100.4.7",
+        "magento/module-csp": "^100.4.6",
+        "magento/module-customer": "^103.0.7",
+        "magento/module-email": "^101.1.7",
+        "magento/module-graph-ql": "^100.4.7",
+        "magento/module-integration": "^100.4.7",
+        "magento/module-payment": "^100.4.7",
+        "magento/module-quote": "^101.2.7",
+        "magento/module-sales": "^103.0.7",
+        "magento/module-security": "^100.4.7",
+        "magento/module-store": "^101.1.7",
+        "magento/module-ui": "^101.2.7",
+        "magento/module-user": "^101.2.7",
+        "magento/module-webapi": "^100.4.6",
+        "magento/module-widget": "^101.2.7"
+    },
+    "suggest": {
+        "magento/module-customer-graph-ql": "Counts GraphQL password reset requests when installed",
+        "magento/module-two-factor-auth": "Snapshots 2FA user config when installed"
+    },
+    "replace": {
+        "samjuk/m2-meta-security-suite": "self.version",
+        "samjuk/m2-module-security-2fa-audit": "*",
+        "samjuk/m2-module-security-account": "self.version",
+        "samjuk/m2-module-security-admin-audit": "*",
+        "samjuk/m2-module-security-admin-user": "*",
+        "samjuk/m2-module-security-api-monitor": "*",
+        "samjuk/m2-module-security-audit": "self.version",
+        "samjuk/m2-module-security-base": "self.version",
+        "samjuk/m2-module-security-carding": "*",
+        "samjuk/m2-module-security-checkout-integrity": "*",
+        "samjuk/m2-module-security-cms": "*",
+        "samjuk/m2-module-security-config": "*",
+        "samjuk/m2-module-security-csp": "self.version",
+        "samjuk/m2-module-security-customer-account": "*",
+        "samjuk/m2-module-security-dashboard": "*",
+        "samjuk/m2-module-security-email": "*",
+        "samjuk/m2-module-security-file": "*",
+        "samjuk/m2-module-security-fraud": "self.version",
+        "samjuk/m2-module-security-geomap": "*",
+        "samjuk/m2-module-security-hardening": "*",
+        "samjuk/m2-module-security-integration": "*",
+        "samjuk/m2-module-security-integrity": "self.version",
+        "samjuk/m2-module-security-login": "*",
+        "samjuk/m2-module-security-ratelimit": "self.version",
+        "samjuk/m2-module-security-role": "*",
+        "samjuk/m2-module-security-threejs": "*",
+        "samjuk/m2-module-security-traffic": "*",
+        "samjuk/m2-module-security-trends": "*",
+        "samjuk/m2-module-security-upload": "*",
+        "samjuk/m2-module-security-webapi": "self.version"
+    },
+    "autoload": {
+        "files": [
+            "m2-module-security-account/registration.php",
+            "m2-module-security-audit/registration.php",
+            "m2-module-security-base/registration.php",
+            "m2-module-security-csp/registration.php",
+            "m2-module-security-fraud/registration.php",
+            "m2-module-security-integrity/registration.php",
+            "m2-module-security-ratelimit/registration.php",
+            "m2-module-security-webapi/registration.php"
+        ],
+        "psr-4": {
+            "SamJUK\\SecurityAccount\\": "m2-module-security-account/",
+            "SamJUK\\SecurityAudit\\": "m2-module-security-audit/",
+            "SamJUK\\SecurityBase\\": "m2-module-security-base/",
+            "SamJUK\\SecurityCsp\\": "m2-module-security-csp/",
+            "SamJUK\\SecurityFraud\\": "m2-module-security-fraud/",
+            "SamJUK\\SecurityIntegrity\\": "m2-module-security-integrity/",
+            "SamJUK\\SecurityRatelimit\\": "m2-module-security-ratelimit/",
+            "SamJUK\\SecurityWebapi\\": "m2-module-security-webapi/"
+        }
+    },
+    "archive": {
+        "exclude": [
+            "/.claude",
+            "/.github",
+            "/.editorconfig",
+            "/.gitattributes",
+            "/.gitignore",
+            "/docs",
+            "/experimental",
+            "/scripts",
+            "/m2-meta-security-suite",
+            "/phpcs.xml",
+            "/*.md",
+            "/m2-module-security-*/Test",
+            "/m2-module-security-*/*.md",
+            "/m2-module-security-*/LICENSE",
+            "/composer.lock",
+            "/vendor",
+            "/dist"
+        ]
+    }
+}

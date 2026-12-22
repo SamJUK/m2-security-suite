@@ -1,0 +1,229 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="samjuk_security_account" translate="label" sortOrder="25"
+                 showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>Accounts and Logins</label>
+            <tab>samjuk_security</tab>
+            <resource>SamJUK_SecurityBase::config</resource>
+
+            <group id="general" translate="label comment" sortOrder="10" showInDefault="1">
+                <label>Attempt Log</label>
+                <comment><![CDATA[Every admin and customer login on the storefront form, REST, SOAP and GraphQL is stored in <code>samjuk_security_account_attempt</code>. Customer emails are stored only as an HMAC keyed with the install secret, plus the email domain.]]></comment>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                    <label>Keep attempts for (days)</label>
+                    <comment>Minimum 30, the admin new-IP check looks back 30 days.</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="block_ttl" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Block for (seconds)</label>
+                    <comment><![CDATA[How long a detector in Block mode lists an IP in the base blocklist. Base refuses to list allowlisted, admin, trusted proxy and private addresses. Default 3600.]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+            </group>
+            <group id="brute_force" translate="label comment" sortOrder="20" showInDefault="1">
+                <label>Brute Force</label>
+                <comment><![CDATA[Counted inline on every failed login, admin and customer separately. Failed includes attempts core refused because the account is locked or the token endpoint is throttled. Each alert fires once per key per window. Nothing blocks unless a mode is set to Block.]]></comment>
+                <field id="ip_mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Failures per IP</label>
+                    <comment><![CDATA[HIGH <code>account.bruteforce.ip</code>. Block lists the IP for the block time above.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="admin_ip_threshold" translate="label comment" type="text" sortOrder="11" showInDefault="1">
+                    <label>Admin failures per IP</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (10 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ip_mode" negative="1">off</field></depends>
+                </field>
+                <field id="customer_ip_threshold" translate="label comment" type="text" sortOrder="12" showInDefault="1">
+                    <label>Customer failures per IP</label>
+                    <comment><![CDATA[A shared office or mobile carrier IP sees many honest typos. Leave empty for this install's randomised default (20 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ip_mode" negative="1">off</field></depends>
+                </field>
+                <field id="ip_window" translate="label comment" type="text" sortOrder="13" showInDefault="1">
+                    <label>Per-IP window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (300 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ip_mode" negative="1">off</field></depends>
+                </field>
+                <field id="user_mode" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>Failures per account</label>
+                    <comment><![CDATA[HIGH <code>account.bruteforce.user</code>: one account attacked from any number of IPs. Core locks customers after 10 failures and admins after 6; this keeps counting the refused attempts after the lock.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\LogMode</source_model>
+                </field>
+                <field id="user_threshold" translate="label comment" type="text" sortOrder="21" showInDefault="1">
+                    <label>Failures per account</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (10 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="user_mode" negative="1">off</field></depends>
+                </field>
+                <field id="user_window" translate="label comment" type="text" sortOrder="22" showInDefault="1">
+                    <label>Per-account window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (900 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="user_mode" negative="1">off</field></depends>
+                </field>
+                <field id="locked_mode" translate="label comment" type="select" sortOrder="30" showInDefault="1">
+                    <label>Attempts on locked accounts</label>
+                    <comment><![CDATA[LOW <code>account.locked.attempt</code>, at most once per account per 10 minutes.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\LogMode</source_model>
+                </field>
+            </group>
+            <group id="stuffing" translate="label comment" sortOrder="30" showInDefault="1">
+                <label>Credential Stuffing</label>
+                <comment><![CDATA[Stuffing tries a leaked list of email and password pairs: one attempt per account, spread over many accounts and usually many IPs.]]></comment>
+                <field id="ip_mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Accounts per IP</label>
+                    <comment><![CDATA[HIGH <code>account.stuffing.ip</code> when one IP fails logins for this many different accounts.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="ip_threshold" translate="label comment" type="text" sortOrder="11" showInDefault="1">
+                    <label>Different accounts per IP</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (10 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ip_mode" negative="1">off</field></depends>
+                </field>
+                <field id="ip_window" translate="label comment" type="text" sortOrder="12" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (300 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ip_mode" negative="1">off</field></depends>
+                </field>
+                <field id="global_mode" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>Store-wide spike</label>
+                    <comment><![CDATA[CRITICAL <code>account.stuffing.global</code>, at most once an hour, when failed logins in the last 5 minutes exceed the larger of the floor and the multiplier times the 7-day average per 5 minutes (refreshed daily by cron). The only rule that sees stuffing from rotating residential proxies.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\LogMode</source_model>
+                </field>
+                <field id="global_floor" translate="label comment" type="text" sortOrder="21" showInDefault="1">
+                    <label>Floor</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (50 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="global_mode" negative="1">off</field></depends>
+                </field>
+                <field id="global_multiplier" translate="label comment" type="text" sortOrder="22" showInDefault="1">
+                    <label>Multiplier</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (5 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="global_mode" negative="1">off</field></depends>
+                </field>
+            </group>
+            <group id="takeover" translate="label" sortOrder="40" showInDefault="1">
+                <label>Account Takeover</label>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Success after failures</label>
+                    <comment><![CDATA[HIGH <code>account.takeover.suspect</code> naming the account, when an IP that just failed logins for other accounts logs in successfully.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\LogMode</source_model>
+                </field>
+                <field id="threshold" translate="label comment" type="text" sortOrder="11" showInDefault="1">
+                    <label>Failures for other accounts</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (5 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="mode" negative="1">off</field></depends>
+                </field>
+                <field id="window" translate="label comment" type="text" sortOrder="12" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (900 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="mode" negative="1">off</field></depends>
+                </field>
+            </group>
+            <group id="admin_login" translate="label" sortOrder="50" showInDefault="1">
+                <label>Admin Logins</label>
+                <field id="new_ip_mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>New network</label>
+                    <comment><![CDATA[MEDIUM <code>account.admin.new_ip</code> when an admin logs in from a /24 (IPv6 /48) not seen in that admin's successful logins of the last 30 days. Silent for an admin with no history.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\LogMode</source_model>
+                </field>
+                <field id="geoip_database" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>GeoIP country database</label>
+                    <comment><![CDATA[Absolute path to a MaxMind GeoLite2 or GeoIP2 Country <code>.mmdb</code>. Needs <code>composer require maxmind-db/reader</code>. Adds MEDIUM <code>account.admin.new_country</code>. Empty disables it. No external lookups are made.]]></comment>
+                    <depends><field id="new_ip_mode" negative="1">off</field></depends>
+                </field>
+            </group>
+            <group id="admin_allowlist" translate="label comment" sortOrder="55" showInDefault="1">
+                <label>Admin IP Allowlist</label>
+                <comment><![CDATA[Checked before the password on the admin login form and on <code>/V1/integration/admin/token</code> (which the 2FA provider endpoints also go through). Outside the list, Block answers with core's own wrong-password message, so a refused login never confirms a password. Log mode raises HIGH <code>account.admin.ip_denied</code> and lets the login continue. An empty list does nothing. Addresses in Security Suite &gt; General admin IPs and the base allowlist always pass; private and proxy addresses do not. Existing admin sessions are not re-checked. Locked out? <code>bin/magento config:set samjuk_security_account/admin_allowlist/mode log</code>.]]></comment>
+                <field id="mode" translate="label" type="select" sortOrder="10" showInDefault="1">
+                    <label>Mode</label>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="ips" translate="label comment" type="textarea" sortOrder="20" showInDefault="1">
+                    <label>Allowed IPs and ranges</label>
+                    <comment>One IPv4 or IPv6 address or CIDR range per line.</comment>
+                    <backend_model>SamJUK\SecurityAccount\Model\Config\Backend\AdminIpList</backend_model>
+                </field>
+                <field id="force" translate="label comment" type="select" sortOrder="30" showInDefault="1">
+                    <label>Save even if it locks me out</label>
+                    <comment>A save in Block mode is refused when your current IP is not allowed. Yes applies to this save only.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>SamJUK\SecurityAccount\Model\Config\Backend\OneShot</backend_model>
+                </field>
+            </group>
+            <group id="password_reset" translate="label comment" sortOrder="60" showInDefault="1">
+                <label>Password Reset Requests</label>
+                <comment><![CDATA[Storefront forgot-password, REST <code>PUT /V1/customers/password</code> and GraphQL <code>requestPasswordResetEmail</code>, including requests core refused. Core Magento_Security already limits the storefront and REST per email and IP (Customer Configuration &gt; Password Options); it does not limit GraphQL. Admin-initiated resets are not counted.]]></comment>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Mode</label>
+                    <comment><![CDATA[MEDIUM <code>account.reset.flood</code> once per window per IP or account. Block refuses further requests with a generic message.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="ip_threshold" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Requests per IP</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (5 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="mode" negative="1">off</field></depends>
+                </field>
+                <field id="email_threshold" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>Requests per account</label>
+                    <comment><![CDATA[Keyed on the normalised address, so jane+1@ and jane+2@ count together. Leave empty for this install's randomised default (5 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="mode" negative="1">off</field></depends>
+                </field>
+                <field id="window" translate="label comment" type="text" sortOrder="40" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (900 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="mode" negative="1">off</field></depends>
+                </field>
+            </group>
+            <group id="registration" translate="label comment" sortOrder="70" showInDefault="1">
+                <label>Registrations</label>
+                <comment><![CDATA[Storefront sign-up, REST <code>POST /V1/customers</code> and GraphQL <code>createCustomer</code> / <code>createCustomerV2</code>, successful or not. Admin, import and CLI creation are not counted.]]></comment>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Mode</label>
+                    <comment><![CDATA[MEDIUM <code>account.register.flood</code> once per window per IP or email domain. Block refuses further sign-ups with core's generic message.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="ip_threshold" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Sign-ups per IP</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (5 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="mode" negative="1">off</field></depends>
+                </field>
+                <field id="domain_threshold" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>Sign-ups per email domain</label>
+                    <comment><![CDATA[A large store sees that many gmail.com sign-ups an hour; raise it there. Leave empty for this install's randomised default (30 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="mode" negative="1">off</field></depends>
+                </field>
+                <field id="window" translate="label comment" type="text" sortOrder="40" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (3600 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="mode" negative="1">off</field></depends>
+                </field>
+            </group>
+            <group id="breached_password" translate="label comment" sortOrder="80" showInDefault="1">
+                <label>Breached Password Check</label>
+                <comment><![CDATA[Off by default. Looks the password up in <a href="https://haveibeenpwned.com/API/v3#PwnedPasswords" target="_blank" rel="noopener">Have I Been Pwned's Pwned Passwords</a> with k-anonymity: only the first 5 characters of its SHA-1 are sent (with <code>Add-Padding</code>), 2 second timeout, responses cached a day, and a failed lookup never blocks. Runs on successful admin and customer logins (at most once per account per day, log only) and on customer registration, password change and password reset. The password and its hash are never stored or logged. Admin password changes are not checked.]]></comment>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Mode</label>
+                    <comment><![CDATA[Log raises MEDIUM <code>account.password.breached</code>. Block also refuses the new password at registration, change and reset with "This password has appeared in a data breach, choose another." Logins are never refused.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

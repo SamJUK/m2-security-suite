@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="samjuk_security_integrity" translate="label" sortOrder="35"
+                 showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>Integrity</label>
+            <tab>samjuk_security</tab>
+            <resource>SamJUK_SecurityBase::config</resource>
+
+            <group id="tripwire" translate="label comment" sortOrder="10" showInDefault="1">
+                <label>Executable File Tripwire</label>
+                <comment><![CDATA[Walks the directories below for PHP, PHAR, CGI, shell, <code>.htaccess</code> and <code>.user.ini</code> files, and for any file whose first 512 bytes hold a PHP open tag, a PHAR stub or a shebang (a PHP webshell saved as <code>.png</code>). No baseline: any hit is reported. Run it by hand with <code>bin/magento security:integrity:tripwire</code>.]]></comment>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Mode</label>
+                    <source_model>SamJUK\SecurityIntegrity\Model\Config\Source\TripwireMode</source_model>
+                    <comment><![CDATA[Quarantine moves each unacknowledged hit to <code>var/security_quarantine/&lt;sha1&gt;.bin</code> (the name and extension are dropped) with a JSON record of where it came from. A file a module legitimately writes there would be moved too, so run in log mode first.]]></comment>
+                </field>
+                <field id="schedule" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Schedule</label>
+                    <comment>Cron expression. Default hourly (7 * * * *).</comment>
+                </field>
+                <field id="roots" translate="label comment" type="textarea" sortOrder="30" showInDefault="1">
+                    <label>Directories</label>
+                    <comment>One directory per line, relative to the Magento root. Symlinks are never followed.</comment>
+                </field>
+                <field id="strict_roots" translate="label comment" type="textarea" sortOrder="40" showInDefault="1">
+                    <label>Strict directories</label>
+                    <comment>Every file in these directories that is not in the expected list is reported (HIGH), whatever its name.</comment>
+                </field>
+                <field id="allowed" translate="label comment" type="textarea" sortOrder="50" showInDefault="1">
+                    <label>Expected files</label>
+                    <comment><![CDATA[One path or glob per line (<code>*</code> within a directory, <code>**</code> across). The defaults are the <code>.htaccess</code> files Magento ships in <code>pub/media</code> and <code>pub/static</code> and the files Magento keeps in <code>app/etc</code>. Their content is covered by the manifest scan.]]></comment>
+                </field>
+                <field id="excluded" translate="label comment" type="textarea" sortOrder="60" showInDefault="1">
+                    <label>Excluded</label>
+                    <comment><![CDATA[Paths or globs never walked. <code>generated/</code> holds PHP by design.]]></comment>
+                </field>
+                <field id="content_roots" translate="label comment" type="textarea" sortOrder="70" showInDefault="1">
+                    <label>Content check directories</label>
+                    <comment>Files here (and in the strict directories) have their first 512 bytes read, whatever their extension.</comment>
+                </field>
+                <field id="content_max_bytes" translate="label comment" type="text" sortOrder="80" showInDefault="1">
+                    <label>Content check size limit (bytes)</label>
+                    <comment>Larger files are only checked by name. Default 2097152 (2 MB).</comment>
+                </field>
+                <field id="max_seconds" translate="label comment" type="text" sortOrder="90" showInDefault="1">
+                    <label>Time limit (seconds)</label>
+                    <comment>The walk stops here and raises a HIGH event, so a huge media tree cannot pile up cron runs. Default 120.</comment>
+                </field>
+                <field id="realert_hours" translate="label comment" type="text" sortOrder="100" showInDefault="1">
+                    <label>Re-alert after (hours)</label>
+                    <comment>An unacknowledged hit is raised again this often. A changed file is raised at once. Default 24.</comment>
+                </field>
+            </group>
+
+            <group id="manifest" translate="label comment" sortOrder="20" showInDefault="1">
+                <label>File Manifest</label>
+                <comment><![CDATA[Keyed SHA-256, size and mode of the files below, recorded by <code>bin/magento security:integrity:baseline</code>. Run that after every deploy. The scan (<code>bin/magento security:integrity:scan</code>) reports every difference as drift and never moves the baseline itself. It also reconciles <code>composer.lock</code>, <code>vendor/composer/installed.json</code> and the package directories under <code>vendor/</code>.]]></comment>
+                <field id="schedule" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                    <label>Schedule</label>
+                    <comment>Cron expression. Default daily (41 3 * * *).</comment>
+                </field>
+                <field id="include" translate="label comment" type="textarea" sortOrder="20" showInDefault="1">
+                    <label>Files</label>
+                    <comment><![CDATA[One path or glob per line, relative to the Magento root (<code>*</code> within a directory, <code>**</code> across). After changing this, run <code>bin/magento security:integrity:baseline</code> or every newly matched file is reported as added.]]></comment>
+                </field>
+                <field id="exclude" translate="label comment" type="textarea" sortOrder="30" showInDefault="1">
+                    <label>Excluded</label>
+                    <comment>Paths or globs left out of the manifest.</comment>
+                </field>
+                <field id="vendor_full" translate="label comment" type="select" sortOrder="40" showInDefault="1">
+                    <label>Hash every PHP file under vendor/</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Adds vendor/**/*.php. Tens of thousands of files: the baseline and each scan take minutes and every composer update reports hundreds of changes until the next baseline.</comment>
+                </field>
+                <field id="deploy_auto_rebaseline" translate="label comment" type="select" sortOrder="50" showInDefault="1">
+                    <label>Rebaseline vendor/ automatically on a composer deploy</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When composer.lock and vendor/composer/installed.json both change in one scan, accept every change under vendor/ plus composer.json and composer.lock, and raise one HIGH event instead. Anyone who can write those two files can use this to hide a vendor edit, so leave it off unless deploys cannot run the baseline command.</comment>
+                </field>
+            </group>
+
+            <group id="upload" translate="label comment" sortOrder="30" showInDefault="1">
+                <label>Upload Filter</label>
+                <comment><![CDATA[Checks every file saved through <code>Magento\Framework\File\Uploader</code> and its subclasses (media gallery, WYSIWYG, customer attributes, import, REST image content). Extension, magic bytes, PHP tags, PHAR stubs, scripts in SVG and executables inside ZIP files are checked before the file is moved into place; a double extension such as <code>shell.php.png</code> only once it is stored. Custom option file uploads on the storefront do not go through this class; the tripwire covers <code>pub/media/custom_options</code>.]]></comment>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Mode</label>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                    <comment>Log raises a HIGH event and lets the upload through. Block rejects it with "File type not allowed"; a double extension found after the move is deleted again. Run in log mode first: a module that uploads files this filter dislikes would break in block mode.</comment>
+                </field>
+                <field id="blocked_extensions" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Blocked extensions</label>
+                    <comment>Comma-separated, without dots.</comment>
+                </field>
+                <field id="allow_svg" translate="label comment" type="select" sortOrder="30" showInDefault="1">
+                    <label>Allow SVG</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Removes svg and svgz from the blocked list. SVG files are still flagged when they hold a script, an on* handler, a javascript: URL or foreignObject. Compressed svgz content is not inspected.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

@@ -1,0 +1,86 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/** @var \SamJUK\SecurityFraud\Block\Adminhtml\Signature\Form $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$order = $block->getOrder();
+$candidates = $block->getCandidates();
+?>
+<form action="<?= $escaper->escapeUrl($block->getSaveUrl()) ?>" method="post" class="samjuk-fraud-signature-form">
+    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+    <fieldset class="admin__fieldset">
+        <p><?= $escaper->escapeHtml(__('A signature refuses or flags any checkout whose billing or shipping details produce the same value. Values are stored only as an HMAC keyed with this install\'s secret; the plain value shown here is not saved.')) ?></p>
+        <?php if ($order !== null): ?>
+            <input type="hidden" name="order_id" value="<?= (int) $order->getId() ?>"/>
+            <div class="admin__field">
+                <label class="admin__field-label"><span><?= $escaper->escapeHtml(__('Flag')) ?></span></label>
+                <div class="admin__field-control">
+                    <?php foreach ($candidates as $key => $candidate): ?>
+                        <div class="admin__field-option">
+                            <input type="checkbox" class="admin__control-checkbox" name="candidates[]"
+                                   id="candidate-<?= $escaper->escapeHtmlAttr($key) ?>"
+                                   value="<?= $escaper->escapeHtmlAttr($key) ?>"
+                                   data-type="<?= $escaper->escapeHtmlAttr($candidate['type']) ?>"/>
+                            <label class="admin__field-label" for="candidate-<?= $escaper->escapeHtmlAttr($key) ?>">
+                                <?= $escaper->escapeHtml($candidate['label']) ?>: <code><?= $escaper->escapeHtml($candidate['display']) ?></code>
+                            </label>
+                        </div>
+                    <?php endforeach; ?>
+                    <?php if ($candidates === []): ?>
+                        <p><?= $escaper->escapeHtml(__('This order has no address data to flag.')) ?></p>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php else: ?>
+            <div class="admin__field _required">
+                <label class="admin__field-label" for="signature-type"><span><?= $escaper->escapeHtml(__('Type')) ?></span></label>
+                <div class="admin__field-control">
+                    <select id="signature-type" name="type" class="admin__control-select">
+                        <?php foreach ($block->getTypes() as $type => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($type) ?>"><?= $escaper->escapeHtml($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+            <div class="admin__field _required">
+                <label class="admin__field-label" for="signature-value"><span><?= $escaper->escapeHtml(__('Value')) ?></span></label>
+                <div class="admin__field-control">
+                    <input id="signature-value" name="value" type="text" class="admin__control-text" required autocomplete="off"/>
+                    <div class="admin__field-note"><?= $escaper->escapeHtml(__('Email domain: example.com. Phone: any format, digits are kept. Address: street | postcode | country code. Name and address: full name | street | postcode | country code.')) ?></div>
+                </div>
+            </div>
+        <?php endif; ?>
+        <div class="admin__field _required">
+            <label class="admin__field-label" for="signature-days"><span><?= $escaper->escapeHtml(__('Expires after (days)')) ?></span></label>
+            <div class="admin__field-control">
+                <input id="signature-days" name="expires_days" type="number" min="1" max="365" required
+                       value="<?= (int) \SamJUK\SecurityFraud\Block\Adminhtml\Signature\Form::DEFAULT_DAYS ?>" class="admin__control-text"/>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="signature-note"><span><?= $escaper->escapeHtml(__('Note')) ?></span></label>
+            <div class="admin__field-control">
+                <input id="signature-note" name="note" type="text" maxlength="255" class="admin__control-text"/>
+                <div class="admin__field-note"><?= $escaper->escapeHtml(__('Shown in the grid. Do not paste the customer\'s details here.')) ?></div>
+            </div>
+        </div>
+        <div class="admin__field">
+            <div class="admin__field-control">
+                <div class="admin__field-option">
+                    <input type="checkbox" class="admin__control-checkbox" name="confirm_domain" id="confirm-domain" value="1"/>
+                    <label class="admin__field-label" for="confirm-domain">
+                        <?= $escaper->escapeHtml(__('I understand an email domain signature matches every customer at that domain, not just this one. Required for email domain signatures.')) ?>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="admin__field">
+            <div class="admin__field-control">
+                <button type="submit" class="action-primary"><span><?= $escaper->escapeHtml(__('Save Signature')) ?></span></button>
+                <a class="action-secondary" href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>"><?= $escaper->escapeHtml(__('Back')) ?></a>
+            </div>
+        </div>
+    </fieldset>
+</form>

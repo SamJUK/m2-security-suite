@@ -1,0 +1,276 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="samjuk_security" translate="label" sortOrder="500">
+            <label>Security Suite</label>
+        </tab>
+
+        <section id="samjuk_security" translate="label" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>Security Base</label>
+            <tab>samjuk_security</tab>
+            <resource>SamJUK_SecurityBase::config</resource>
+
+            <!-- General Settings -->
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>General Settings</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable Security Suite</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Master switch for all security monitoring and alerting</comment>
+                </field>
+                <field id="install_secret" translate="label comment" type="obscure" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Install Secret</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <comment>Random per-install key the suite modules use for their HMACs. Generated at install. Replace it only if it has leaked; anything signed with the old value stops verifying.</comment>
+                </field>
+                <field id="jitter_seed" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Threshold Jitter Seed</label>
+                    <validate>validate-alphanum</validate>
+                    <comment>16 hex characters, generated at install. Every threshold and window left empty in the suite's settings is moved by up to 20% from its documented default using this seed, so no two stores share the same limits. Change it to re-roll them. bin/magento security:config:effective lists the values in use.</comment>
+                </field>
+            </group>
+
+            <group id="network" translate="label comment" sortOrder="12" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Client IP Resolution</label>
+                <comment>How the suite finds the real client IP. Forwarded headers are only read when the request comes from a trusted proxy, and X-Forwarded-For is walked from the right. Magento's own RemoteAddress is not used.</comment>
+                <field id="forwarded_header" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Forwarded Header</label>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\ForwardedHeader</source_model>
+                    <comment>Set this only when the site sits behind a proxy, CDN or load balancer that sets the header. Leave on None for a direct connection.</comment>
+                </field>
+                <field id="trusted_proxies" translate="label comment" type="textarea" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Trusted Proxies</label>
+                    <comment>One IP or CIDR per line, IPv4 or IPv6 (e.g. 10.0.0.0/8, 2400:cb00::/32). Requests from any other address ignore the forwarded header. Trusted proxies are never blocked.</comment>
+                </field>
+            </group>
+
+            <group id="allowlist" translate="label comment" sortOrder="14" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Allowlist</label>
+                <comment>Never blocked, and never auto-blocked by any suite module: loopback, private (RFC1918), link-local, CGNAT and IPv6 ULA ranges, trusted proxies, the addresses below and the entries under Security > Allowlist.</comment>
+                <field id="admin_ips" translate="label comment" type="textarea" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Admin / Office IPs</label>
+                    <comment>One IP or CIDR per line, IPv4 or IPv6.</comment>
+                </field>
+                <field id="verify_search_engines" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Verify Search Engine Crawlers</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When a blocklisted request claims to be Googlebot, Bingbot or Applebot, confirm it by reverse and forward DNS (cached 24 hours) and let verified crawlers through.</comment>
+                </field>
+            </group>
+
+            <group id="blocklist" translate="label comment" sortOrder="15" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Blocklist Enforcement</label>
+                <comment>Pages served from full-page cache (Varnish, CDN or built-in) never reach this check. Block at the edge if cached pages matter.</comment>
+                <field id="enforce_mode" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enforcement Mode</label>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                    <comment>Log only records a blocklist.match event (about once per IP per 10 minutes) and lets the request through. Run in log mode first to see what would be blocked.</comment>
+                </field>
+                <field id="enforce_frontend" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Apply to Storefront</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Storefront controllers.</comment>
+                    <depends>
+                        <field id="enforce_mode" negative="1">off</field>
+                    </depends>
+                </field>
+                <field id="enforce_adminhtml" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Apply to Admin</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Admin panel. Add your office IPs to the allowlist before enabling block mode here.</comment>
+                    <depends>
+                        <field id="enforce_mode" negative="1">off</field>
+                    </depends>
+                </field>
+                <field id="enforce_webapi_rest" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Apply to REST API</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>REST. Payment provider callbacks may arrive here; allowlist their ranges first.</comment>
+                    <depends>
+                        <field id="enforce_mode" negative="1">off</field>
+                    </depends>
+                </field>
+                <field id="enforce_webapi_soap" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Apply to SOAP API</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>SOAP.</comment>
+                    <depends>
+                        <field id="enforce_mode" negative="1">off</field>
+                    </depends>
+                </field>
+                <field id="enforce_graphql" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Apply to GraphQL</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>GraphQL.</comment>
+                    <depends>
+                        <field id="enforce_mode" negative="1">off</field>
+                    </depends>
+                </field>
+                <field id="ipv6_block_prefix" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>IPv6 Block Prefix</label>
+                    <validate>validate-digits validate-digits-range digits-range-0-128</validate>
+                    <comment>Blocking an IPv6 address also blocks its network of this prefix length (a /64 is usually one subscriber). 0 blocks the single address only.</comment>
+                </field>
+            </group>
+
+            <!-- Alerting Settings -->
+            <group id="alerting" translate="label" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Alerting</label>
+
+                <!-- Email Alerts -->
+                <field id="email_enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable Email Alerts</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="email_recipient" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Email Recipient</label>
+                    <comment>Email address to receive security alerts</comment>
+                    <validate>validate-email</validate>
+                    <depends>
+                        <field id="email_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="email_sender" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Email Sender</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                    <depends>
+                        <field id="email_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="email_template" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Email Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                    <depends>
+                        <field id="email_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="email_severity_threshold" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Email Severity Threshold</label>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Severity</source_model>
+                    <comment>Minimum severity level to trigger email alerts</comment>
+                    <depends>
+                        <field id="email_enabled">1</field>
+                    </depends>
+                </field>
+
+                <!-- Slack Alerts -->
+                <field id="slack_enabled" translate="label" type="select" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable Slack Alerts</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="slack_webhook_url" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Slack Webhook URL</label>
+                    <comment>Incoming webhook URL from Slack</comment>
+                    <depends>
+                        <field id="slack_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="slack_severity_threshold" translate="label" type="select" sortOrder="80" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Slack Severity Threshold</label>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Severity</source_model>
+                    <depends>
+                        <field id="slack_enabled">1</field>
+                    </depends>
+                </field>
+
+                <!-- Webhook Alerts -->
+                <field id="webhook_enabled" translate="label" type="select" sortOrder="90" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable Webhook Alerts</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="webhook_url" translate="label comment" type="text" sortOrder="100" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Webhook URL</label>
+                    <comment>URL to receive JSON POST requests for security events</comment>
+                    <depends>
+                        <field id="webhook_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="webhook_secret" translate="label comment" type="obscure" sortOrder="110" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Webhook Secret</label>
+                    <comment>Signs each request: X-Security-Signature = hex HMAC-SHA256 of X-Security-Timestamp + "." + raw body. Reject stale timestamps on the receiver. See the module README.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends>
+                        <field id="webhook_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="webhook_severity_threshold" translate="label" type="select" sortOrder="120" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Webhook Severity Threshold</label>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Severity</source_model>
+                    <depends>
+                        <field id="webhook_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="critical_sync" translate="label comment" type="select" sortOrder="130" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Send CRITICAL Alerts Immediately</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Slack and webhook deliver CRITICAL alerts inline (3s connect, 5s total) as well as queueing them. Everything else is sent by cron within a minute.</comment>
+                </field>
+                <field id="cap_per_window" translate="label comment" type="text" sortOrder="140" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Alert Cap per Channel</label>
+                    <validate>validate-digits</validate>
+                    <comment>Maximum non-CRITICAL alerts queued per channel per window. CRITICAL is never capped. Suppressed alerts are summarised in one digest when the window closes. 0 disables the cap. Leave empty for this install's randomised default (50 ±20%).</comment>
+                </field>
+                <field id="cap_window" translate="label comment" type="text" sortOrder="150" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Alert Cap Window (seconds)</label>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <comment>Leave empty for this install's randomised default (300 ±20%).</comment>
+                </field>
+                <field id="jsonl_enabled" translate="label comment" type="select" sortOrder="160" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>JSON Lines Export</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Append every event, whatever its severity, as one JSON object per line. Point your SIEM shipper at the file; rotate it with logrotate.</comment>
+                </field>
+                <field id="jsonl_file" translate="label comment" type="text" sortOrder="170" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>JSON Lines File</label>
+                    <comment>File name inside var/log. Default var/log/security-events.jsonl.</comment>
+                    <depends>
+                        <field id="jsonl_enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="heartbeat" translate="label comment" sortOrder="25" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Heartbeat</label>
+                <comment>Cron posts a signed heartbeat to the webhook URL above (when one is set) with event counts, enforcement mode and the last run time. Alert on its absence at the receiver. Admins also see a warning when the heartbeat is older than 2 hours.</comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Send Heartbeat</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="schedule" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Schedule</label>
+                    <comment>Cron expression. Default every 15 minutes.</comment>
+                </field>
+            </group>
+
+            <!-- Retention Settings -->
+            <group id="retention" translate="label comment" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Event Retention</label>
+                <comment>Days to keep events of each severity. 0 keeps them forever. Events with an unrecognised severity follow the INFO setting.</comment>
+
+                <field id="critical_days" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>CRITICAL Events (days)</label>
+                    <validate>validate-digits</validate>
+                </field>
+                <field id="high_days" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>HIGH Events (days)</label>
+                    <validate>validate-digits</validate>
+                </field>
+                <field id="medium_days" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>MEDIUM Events (days)</label>
+                    <validate>validate-digits</validate>
+                </field>
+                <field id="low_days" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>LOW Events (days)</label>
+                    <validate>validate-digits</validate>
+                </field>
+                <field id="info_days" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>INFO Events (days)</label>
+                    <validate>validate-digits</validate>
+                </field>
+            </group>
+
+        </section>
+    </system>
+</config>

@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="samjuk_security_audit_snapshot" resource="default" engine="innodb"
+           comment="Accepted state of each watched entity">
+        <column xsi:type="int" name="snapshot_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="entity_type" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="entity_id" length="320" nullable="false"/>
+        <column xsi:type="mediumtext" name="snapshot" nullable="false" comment="Canonical JSON, secrets as HMAC"/>
+        <column xsi:type="varchar" name="snapshot_hash" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="expected_hash" length="64" nullable="true"
+                comment="Hash of the last state written through Magento"/>
+        <column xsi:type="text" name="actor" nullable="true" comment="JSON: admin_id, username, ip, via"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="snapshot_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SAMJUK_SECURITY_AUDIT_SNAPSHOT_ENTITY_TYPE_ENTITY_ID">
+            <column name="entity_type"/>
+            <column name="entity_id"/>
+        </constraint>
+    </table>
+    <table name="samjuk_security_audit_drift" resource="default" engine="innodb"
+           comment="Differences between the database and the accepted snapshot">
+        <column xsi:type="int" name="drift_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="entity_type" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="entity_id" length="320" nullable="false"/>
+        <column xsi:type="varchar" name="kind" length="16" nullable="false" comment="added, changed, removed"/>
+        <column xsi:type="mediumtext" name="snapshot_before" nullable="true"/>
+        <column xsi:type="mediumtext" name="snapshot_after" nullable="true"/>
+        <column xsi:type="mediumtext" name="diff" nullable="true" comment="Changed keys only"/>
+        <column xsi:type="varchar" name="after_hash" length="64" nullable="true"/>
+        <column xsi:type="text" name="actor" nullable="true" comment="Set when the change came through Magento"/>
+        <column xsi:type="timestamp" name="detected_at" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" default="open"
+                comment="open, acknowledged, expected"/>
+        <column xsi:type="varchar" name="acknowledged_by" length="255" nullable="true"/>
+        <column xsi:type="timestamp" name="acknowledged_at" nullable="true"/>
+        <column xsi:type="text" name="note" nullable="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="drift_id"/>
+        </constraint>
+        <index referenceId="SAMJUK_SECURITY_AUDIT_DRIFT_ENTITY_TYPE_ENTITY_ID_STATUS" indexType="btree">
+            <column name="entity_type"/>
+            <column name="entity_id"/>
+            <column name="status"/>
+        </index>
+        <index referenceId="SAMJUK_SECURITY_AUDIT_DRIFT_STATUS_DETECTED_AT" indexType="btree">
+            <column name="status"/>
+            <column name="detected_at"/>
+        </index>
+    </table>
+</schema>

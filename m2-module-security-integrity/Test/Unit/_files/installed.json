@@ -1,0 +1,11 @@
+{
+    "packages": [
+        {"name": "acme/good", "version": "1.2.0", "type": "magento2-module", "install-path": "../acme/good"},
+        {"name": "acme/drifted", "version": "2.0.1", "type": "library", "install-path": "../acme/drifted"},
+        {"name": "acme/meta", "version": "1.0.0", "type": "metapackage", "install-path": null},
+        {"name": "acme/devtool", "version": "0.1.0", "type": "library", "install-path": "../acme/devtool"},
+        {"name": "fake/injected", "version": "1.0.0", "type": "library", "install-path": "../fake/injected"}
+    ],
+    "dev": true,
+    "dev-package-names": ["acme/devtool"]
+}

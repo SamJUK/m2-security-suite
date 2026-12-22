@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <samjuk_security_integrity>
+            <tripwire>
+                <mode>log</mode>
+                <schedule>7 * * * *</schedule>
+                <roots>pub/media
+pub/static
+var/report
+var/log
+var/tmp
+var/import
+var/export
+app/etc</roots>
+                <strict_roots>app/etc</strict_roots>
+                <excluded>generated/</excluded>
+                <allowed>pub/media/.htaccess
+pub/media/custom_options/.htaccess
+pub/media/customer/.htaccess
+pub/media/customer_address/.htaccess
+pub/media/downloadable/.htaccess
+pub/media/import/.htaccess
+pub/media/sitemap/.htaccess
+pub/media/theme_customization/.htaccess
+pub/static/.htaccess
+app/etc/env.php
+app/etc/config.php
+app/etc/di.xml
+app/etc/db_schema.xml
+app/etc/vendor_path.php
+app/etc/NonComposerComponentRegistration.php
+app/etc/registration_globlist.php</allowed>
+                <content_roots>pub/media
+pub/static
+var/report</content_roots>
+                <content_max_bytes>2097152</content_max_bytes>
+                <max_seconds>120</max_seconds>
+                <realert_hours>24</realert_hours>
+            </tripwire>
+            <manifest>
+                <schedule>41 3 * * *</schedule>
+                <include>app/etc/*.php
+app/etc/*.xml
+.htaccess
+.user.ini
+index.php
+pub/.htaccess
+pub/.user.ini
+pub/*.php
+pub/media/.htaccess
+pub/static/.htaccess
+pub/errors/**/*.php
+bin/magento
+composer.json
+composer.lock
+vendor/autoload.php
+vendor/composer/installed.json
+vendor/composer/autoload_*.php
+vendor/composer/ClassLoader.php
+vendor/composer/InstalledVersions.php
+vendor/composer/platform_check.php
+vendor/magento/framework/App/**/*.php
+vendor/magento/module-checkout/Model/*.php
+vendor/magento/module-quote/Model/*.php
+vendor/magento/module-payment/**/*.php
+vendor/magento/module-customer/Model/*.php
+vendor/magento/module-webapi/**/*.php
+vendor/magento/module-graph-ql/**/*.php
+vendor/magento/module-email/**/*.php
+vendor/magento/module-checkout/**/*.phtml
+vendor/magento/module-payment/**/*.phtml</include>
+                <exclude/>
+                <vendor_full>0</vendor_full>
+                <deploy_auto_rebaseline>0</deploy_auto_rebaseline>
+            </manifest>
+            <upload>
+                <mode>log</mode>
+                <blocked_extensions>php,php3,php4,php5,php7,php8,phtml,phar,pht,phpt,phps,pgif,cgi,pl,sh,htaccess,ini,exe,dll,jsp,asp,aspx,shtml,svg,svgz</blocked_extensions>
+                <allow_svg>0</allow_svg>
+            </upload>
+        </samjuk_security_integrity>
+    </default>
+</config>

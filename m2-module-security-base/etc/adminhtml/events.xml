@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="admin_user_authenticate_after">
+        <observer name="samjuk_security_cron_stale_check" instance="SamJUK\SecurityBase\Observer\CheckCronOnAdminLogin"/>
+    </event>
+</config>

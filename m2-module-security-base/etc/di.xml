@@ -1,0 +1,164 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+
+    <!-- Blocklist enforcement at HTTP dispatch (suite-wide enforcement point) -->
+    <type name="Magento\Framework\App\FrontControllerInterface">
+        <plugin name="samjuk_security_blocklist_enforcement"
+                type="SamJUK\SecurityBase\Plugin\BlocklistEnforcement"
+                sortOrder="10"/>
+    </type>
+
+    <!-- Interface Preferences -->
+    <preference for="SamJUK\SecurityBase\Api\Data\SecurityEventInterface"
+                type="SamJUK\SecurityBase\Model\SecurityEvent"/>
+    <preference for="SamJUK\SecurityBase\Api\Data\BlocklistEntryInterface"
+                type="SamJUK\SecurityBase\Model\BlocklistEntry"/>
+    <preference for="SamJUK\SecurityBase\Api\SecurityEventRepositoryInterface"
+                type="SamJUK\SecurityBase\Model\SecurityEventRepository"/>
+    <preference for="SamJUK\SecurityBase\Api\BlocklistRepositoryInterface"
+                type="SamJUK\SecurityBase\Model\BlocklistRepository"/>
+
+    <!-- CLI Commands -->
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="samjuk_security_blocklist_export" xsi:type="object">SamJUK\SecurityBase\Console\Command\BlocklistExportCommand</item>
+                <item name="samjuk_security_blocklist_import" xsi:type="object">SamJUK\SecurityBase\Console\Command\BlocklistImportCommand</item>
+                <item name="samjuk_security_blocklist_add" xsi:type="object">SamJUK\SecurityBase\Console\Command\BlocklistAddCommand</item>
+                <item name="samjuk_security_blocklist_remove" xsi:type="object">SamJUK\SecurityBase\Console\Command\BlocklistRemoveCommand</item>
+                <item name="samjuk_security_blocklist_list" xsi:type="object">SamJUK\SecurityBase\Console\Command\BlocklistListCommand</item>
+                <item name="samjuk_security_allowlist_add" xsi:type="object">SamJUK\SecurityBase\Console\Command\AllowlistAddCommand</item>
+                <item name="samjuk_security_allowlist_remove" xsi:type="object">SamJUK\SecurityBase\Console\Command\AllowlistRemoveCommand</item>
+                <item name="samjuk_security_allowlist_list" xsi:type="object">SamJUK\SecurityBase\Console\Command\AllowlistListCommand</item>
+                <item name="samjuk_security_alert_test" xsi:type="object">SamJUK\SecurityBase\Console\Command\AlertTestCommand</item>
+                <item name="samjuk_security_events_verify" xsi:type="object">SamJUK\SecurityBase\Console\Command\EventsVerifyCommand</item>
+                <item name="samjuk_security_events_list" xsi:type="object">SamJUK\SecurityBase\Console\Command\EventsListCommand</item>
+                <item name="samjuk_security_events_tail" xsi:type="object">SamJUK\SecurityBase\Console\Command\EventsTailCommand</item>
+                <item name="samjuk_security_health" xsi:type="object">SamJUK\SecurityBase\Console\Command\HealthCommand</item>
+                <item name="samjuk_security_events_cleanup" xsi:type="object">SamJUK\SecurityBase\Console\Command\EventsCleanupCommand</item>
+                <item name="samjuk_security_hardening_audit" xsi:type="object">SamJUK\SecurityBase\Console\Command\HardeningAuditCommand</item>
+                <item name="samjuk_security_config_effective" xsi:type="object">SamJUK\SecurityBase\Console\Command\ConfigEffectiveCommand</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="SamJUK\SecurityBase\Service\InstallJitter">
+        <arguments>
+            <argument name="config" xsi:type="object">SamJUK\SecurityBase\Model\Config\Proxy</argument>
+        </arguments>
+    </type>
+
+    <type name="SamJUK\SecurityBase\Console\Command\ConfigEffectiveCommand">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="base" xsi:type="object">SamJUK\SecurityBase\Model\Config</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="SamJUK\SecurityBase\Console\Command\HardeningAuditCommand">
+        <arguments>
+            <argument name="auditor" xsi:type="object">SamJUK\SecurityBase\Service\Scorecard\HardeningAuditor\Proxy</argument>
+        </arguments>
+    </type>
+
+    <type name="SamJUK\SecurityBase\Service\BlocklistService">
+        <arguments>
+            <argument name="eventService" xsi:type="object">SamJUK\SecurityBase\Service\SecurityEventService\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="SamJUK\SecurityBase\Plugin\BlocklistEnforcement">
+        <arguments>
+            <argument name="blocklistService" xsi:type="object">SamJUK\SecurityBase\Service\BlocklistService\Proxy</argument>
+            <argument name="eventService" xsi:type="object">SamJUK\SecurityBase\Service\SecurityEventService\Proxy</argument>
+        </arguments>
+    </type>
+
+    <type name="SamJUK\SecurityBase\Service\Alert\ChannelPool">
+        <arguments>
+            <argument name="channels" xsi:type="array">
+                <item name="email" xsi:type="object">SamJUK\SecurityBase\Service\Alert\EmailAlertHandler</item>
+                <item name="slack" xsi:type="object">SamJUK\SecurityBase\Service\Alert\SlackAlertHandler</item>
+                <item name="webhook" xsi:type="object">SamJUK\SecurityBase\Service\Alert\WebhookAlertHandler</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="SamJUK\SecurityBase\Service\Alert\Dispatcher">
+        <arguments>
+            <argument name="eventService" xsi:type="object">SamJUK\SecurityBase\Service\SecurityEventService\Proxy</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Config\Model\ResourceModel\Config">
+        <plugin name="samjuk_security_config_watch" type="SamJUK\SecurityBase\Plugin\Config\RecordDirectConfigWrite"/>
+    </type>
+    <type name="SamJUK\SecurityBase\Service\SelfWatch\ConfigChangeRecorder">
+        <arguments>
+            <argument name="eventService" xsi:type="object">SamJUK\SecurityBase\Service\SecurityEventService\Proxy</argument>
+            <argument name="authSession" xsi:type="object">Magento\Backend\Model\Auth\Session\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="SamJUK\SecurityBase\Console\Command\HealthCommand">
+        <arguments>
+            <argument name="healthCheck" xsi:type="object">SamJUK\SecurityBase\Service\SelfWatch\HealthCheck\Proxy</argument>
+        </arguments>
+    </type>
+
+    <!-- Virtual Type for dedicated log file -->
+    <virtualType name="SamJUK\SecurityBase\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/samjuk_security.log</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="SamJUK\SecurityBase\Logger\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="security" xsi:type="object">SamJUK\SecurityBase\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Logger injection for SecurityEventService -->
+    <type name="SamJUK\SecurityBase\Service\SecurityEventService">
+        <arguments>
+            <argument name="logger" xsi:type="object">SamJUK\SecurityBase\Logger\Logger</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="security_blocklist_listing_data_source" xsi:type="string">SamJUK\SecurityBase\Model\ResourceModel\BlocklistEntry\Grid\Collection</item>
+                <item name="security_allowlist_listing_data_source" xsi:type="string">SamJUK\SecurityBase\Model\ResourceModel\AllowlistEntry\Grid\Collection</item>
+                <item name="security_events_listing_data_source" xsi:type="string">SamJUK\SecurityBase\Model\ResourceModel\SecurityEvent\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <virtualType name="SamJUK\SecurityBase\Model\ResourceModel\BlocklistEntry\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">samjuk_security_blocklist</argument>
+            <argument name="resourceModel" xsi:type="string">SamJUK\SecurityBase\Model\ResourceModel\BlocklistEntry</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="SamJUK\SecurityBase\Model\ResourceModel\AllowlistEntry\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">samjuk_security_allowlist</argument>
+            <argument name="resourceModel" xsi:type="string">SamJUK\SecurityBase\Model\ResourceModel\AllowlistEntry</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="SamJUK\SecurityBase\Model\ResourceModel\SecurityEvent\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">samjuk_security_events</argument>
+            <argument name="resourceModel" xsi:type="string">SamJUK\SecurityBase\Model\ResourceModel\SecurityEvent</argument>
+        </arguments>
+    </virtualType>
+
+</config>

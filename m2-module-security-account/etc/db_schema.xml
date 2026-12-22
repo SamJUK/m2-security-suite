@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="samjuk_security_account_attempt" resource="default" engine="innodb"
+           comment="Login, password reset and registration attempts">
+        <column xsi:type="bigint" name="attempt_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="kind" length="8" nullable="false" comment="admin or customer"/>
+        <column xsi:type="varchar" name="action" length="16" nullable="false" default="login"
+                comment="login, reset or register"/>
+        <column xsi:type="varchar" name="outcome" length="8" nullable="false"
+                comment="success, failure or locked (refused by a core lockout or throttle)"/>
+        <column xsi:type="varchar" name="username_hash" length="64" nullable="false"
+                comment="HMAC of the normalised username or email"/>
+        <column xsi:type="varchar" name="username" length="255" nullable="true" comment="Admin kind only"/>
+        <column xsi:type="varchar" name="email_domain" length="255" nullable="true" comment="Customer kind only"/>
+        <column xsi:type="int" name="user_id" unsigned="true" nullable="true"/>
+        <column xsi:type="varchar" name="ip" length="45" nullable="false"/>
+        <column xsi:type="varchar" name="ip_prefix" length="49" nullable="false" comment="/24 or /48"/>
+        <column xsi:type="varchar" name="user_agent_hash" length="64" nullable="true"/>
+        <column xsi:type="varchar" name="channel" length="16" nullable="false"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="attempt_id"/>
+        </constraint>
+        <index referenceId="SAMJUK_SECURITY_ACCOUNT_ATTEMPT_ACTION_KIND_OUTCOME_CREATED_AT" indexType="btree">
+            <column name="action"/>
+            <column name="kind"/>
+            <column name="outcome"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="SAMJUK_SECURITY_ACCOUNT_ATTEMPT_IP_CREATED_AT" indexType="btree">
+            <column name="ip"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="SAMJUK_SECURITY_ACCOUNT_ATTEMPT_USERNAME_HASH_CREATED_AT" indexType="btree">
+            <column name="username_hash"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="SAMJUK_SECURITY_ACCOUNT_ATTEMPT_EMAIL_DOMAIN_CREATED_AT" indexType="btree">
+            <column name="email_domain"/>
+            <column name="created_at"/>
+        </index>
+    </table>
+</schema>

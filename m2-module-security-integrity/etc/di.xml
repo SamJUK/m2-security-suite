@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="SamJUK\SecurityIntegrity\Console\Command\TripwireCommand">
+        <arguments>
+            <argument name="tripwire" xsi:type="object">SamJUK\SecurityIntegrity\Service\Tripwire\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="SamJUK\SecurityIntegrity\Console\Command\BaselineCommand">
+        <arguments>
+            <argument name="manifest" xsi:type="object">SamJUK\SecurityIntegrity\Service\Manifest\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="SamJUK\SecurityIntegrity\Console\Command\ScanCommand">
+        <arguments>
+            <argument name="scanner" xsi:type="object">SamJUK\SecurityIntegrity\Service\Scanner\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="SamJUK\SecurityIntegrity\Console\Command\DriftCommand">
+        <arguments>
+            <argument name="drifts" xsi:type="object">SamJUK\SecurityIntegrity\Service\DriftStore\Proxy</argument>
+            <argument name="acknowledger" xsi:type="object">SamJUK\SecurityIntegrity\Service\DriftAcknowledger\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="samjuk_security_integrity_tripwire" xsi:type="object">SamJUK\SecurityIntegrity\Console\Command\TripwireCommand</item>
+                <item name="samjuk_security_integrity_baseline" xsi:type="object">SamJUK\SecurityIntegrity\Console\Command\BaselineCommand</item>
+                <item name="samjuk_security_integrity_scan" xsi:type="object">SamJUK\SecurityIntegrity\Console\Command\ScanCommand</item>
+                <item name="samjuk_security_integrity_drift" xsi:type="object">SamJUK\SecurityIntegrity\Console\Command\DriftCommand</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Framework\File\Uploader">
+        <plugin name="samjuk_security_integrity_upload" type="SamJUK\SecurityIntegrity\Plugin\UploaderGuard"/>
+    </type>
+    <type name="Magento\Framework\Api\Uploader">
+        <plugin name="samjuk_security_integrity_upload_names" type="SamJUK\SecurityIntegrity\Plugin\ApiUploaderNames"/>
+    </type>
+    <type name="SamJUK\SecurityIntegrity\Service\UploadGuard">
+        <arguments>
+            <argument name="userContext" xsi:type="object">Magento\Authorization\Model\CompositeUserContext\Proxy</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="samjuk_security_integrity_drift_listing_data_source" xsi:type="string">SamJUK\SecurityIntegrity\Model\ResourceModel\Drift\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="SamJUK\SecurityIntegrity\Model\ResourceModel\Drift\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">samjuk_security_integrity_drift</argument>
+            <argument name="identifierName" xsi:type="string">drift_id</argument>
+        </arguments>
+    </virtualType>
+</config>

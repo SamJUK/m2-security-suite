@@ -1,0 +1,65 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/**
+ * @var \SamJUK\SecurityBase\Block\Adminhtml\Event\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$event = $block->getEvent();
+if ($event === null) {
+    return;
+}
+$rows = [
+    [__('Event ID'), $event->getEventId()],
+    [__('Created At'), $event->getCreatedAt()],
+    [__('Severity'), $event->getSeverity(), 'severity'],
+    [__('Module'), $event->getModule()],
+    [__('Event Type'), $event->getEventType()],
+    [__('Entity Type'), $event->getEntityType()],
+    [__('Entity ID'), $event->getEntityId()],
+    [__('IP Address'), $event->getIpAddress()],
+    [__('User Agent'), $event->getUserAgent()],
+    [__('Message'), $event->getMessage()],
+];
+$eventData = $block->getFormattedEventData();
+?>
+<div class="page-actions">
+    <a class="action-default back" href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>">
+        <?= $escaper->escapeHtml(__('Back to Events')) ?>
+    </a>
+</div>
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Event')) ?></span>
+    </div>
+    <table class="admin__table-secondary">
+        <tbody>
+        <?php foreach ($rows as $row): ?>
+            <tr>
+                <th scope="row"><?= $escaper->escapeHtml($row[0]) ?></th>
+                <td>
+                    <?php if (isset($row[2])): ?>
+                        <span class="samjuk-security-severity samjuk-security-severity--<?= $escaper->escapeHtmlAttr(strtolower((string) $row[1])) ?>">
+                            <?= $escaper->escapeHtml($row[1]) ?>
+                        </span>
+                    <?php else: ?>
+                        <?= $escaper->escapeHtml((string) $row[1] === '' ? '—' : (string) $row[1]) ?>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Event Data')) ?></span>
+    </div>
+    <?php if ($eventData === ''): ?>
+        <p><?= $escaper->escapeHtml(__('No event data recorded.')) ?></p>
+    <?php else: ?>
+        <pre class="samjuk-security-event-data"><?= $escaper->escapeHtml($eventData) ?></pre>
+    <?php endif; ?>
+</section>

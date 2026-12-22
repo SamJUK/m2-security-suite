@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="samjuk_security_ratelimit" translate="label" sortOrder="70"
+                 showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>Rate Limiting</label>
+            <tab>samjuk_security</tab>
+            <resource>SamJUK_SecurityBase::config</resource>
+
+            <group id="general" translate="label comment" sortOrder="10" showInDefault="1">
+                <label>General</label>
+                <comment><![CDATA[A token bucket per client IP (and a shared one per /24 or /48 at eight times the budget) in Redis. Every routed storefront request costs the default cost unless the cost map says otherwise; pages served from the full page cache cost nothing. Allowlisted addresses (base allowlist, trusted proxies, admin IPs, private ranges) and verified search engine crawlers are never charged or blocked. If Redis is unreachable every request is let through and one HIGH <code>ratelimit.backend.unavailable</code> is logged per hour.]]></comment>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Enabled</label>
+                    <comment>No means nothing runs: no Redis calls, no honeypot link, and /srl/token answers 404.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="mode" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>Mode</label>
+                    <comment><![CDATA[Log records <code>ratelimit.request.limited</code> (once per bucket per window) and lets the request through. Block answers 429 in the areas below, and 403 to an IP that hit the honeypot.]]></comment>
+                    <source_model>SamJUK\SecurityRatelimit\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="block_areas" translate="label comment" type="multiselect" sortOrder="30" showInDefault="1" canRestore="1">
+                    <label>Block in</label>
+                    <comment>Storefront by default. Leave GraphQL off for headless and PWA storefronts: a server-side renderer sends every shopper's queries from one IP.</comment>
+                    <source_model>SamJUK\SecurityRatelimit\Model\Config\Source\Areas</source_model>
+                </field>
+                <field id="window_seconds" translate="label comment" type="text" sortOrder="40" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <comment>Leave empty for this install's randomised default (60 ±20%).</comment>
+                </field>
+                <field id="budget" translate="label comment" type="text" sortOrder="50" showInDefault="1">
+                    <label>Budget per IP per window</label>
+                    <comment>Cost units an IP may spend per window. The bucket refills smoothly. Leave empty for this install's randomised default (60 ±20%).</comment>
+                    <validate>validate-number validate-greater-than-zero</validate>
+                </field>
+            </group>
+
+            <group id="costs" translate="label" sortOrder="20" showInDefault="1">
+                <label>Costs</label>
+                <field id="default_cost" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                    <label>Default cost</label>
+                    <comment>Charged for every routed request not in the cost map. Default 1.</comment>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="cost_map" translate="label comment" type="textarea" sortOrder="20" showInDefault="1">
+                    <label>Cost map</label>
+                    <comment><![CDATA[One <code>route=cost</code> per line. Storefront routes are <code>frontname/controller/action</code> as Magento routed them, so <code>/Customer/Account/CreatePost</code> and a URL rewrite both resolve. REST is <code>rest/v1/...</code> with the store code removed, GraphQL is <code>graphql</code>. A line matches its route and everything under it; the longest match wins. <code>0</code> exempts a route.]]></comment>
+                </field>
+            </group>
+
+            <group id="honeypot" translate="label" sortOrder="30" showInDefault="1">
+                <label>Honeypot</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Enabled</label>
+                    <comment><![CDATA[A hidden link on every page to a random path. A hit logs HIGH <code>ratelimit.honeypot.hit</code> (once per IP per 10 minutes) and, in Block mode, blocks that IP only (never its network) in Redis and the base blocklist.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="slug" translate="label" type="text" sortOrder="20" showInDefault="1">
+                    <label>Path</label>
+                    <comment><model>SamJUK\SecurityRatelimit\Model\Config\HoneypotComment</model></comment>
+                </field>
+                <field id="block_ttl" translate="label" type="text" sortOrder="30" showInDefault="1">
+                    <label>Block for (seconds)</label>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+            </group>
+
+            <group id="backend" translate="label comment" sortOrder="40" showInDefault="1">
+                <label>Redis</label>
+                <comment>Empty uses the Redis server of the default cache backend in env.php.</comment>
+                <field id="server" translate="label" type="text" sortOrder="10" showInDefault="1">
+                    <label>Host</label>
+                </field>
+                <field id="port" translate="label" type="text" sortOrder="20" showInDefault="1">
+                    <label>Port</label>
+                    <validate>validate-digits</validate>
+                </field>
+                <field id="database" translate="label" type="text" sortOrder="30" showInDefault="1">
+                    <label>Database</label>
+                    <validate>validate-digits</validate>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

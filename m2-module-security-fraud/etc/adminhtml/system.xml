@@ -1,0 +1,230 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="samjuk_security_fraud" translate="label" sortOrder="30"
+                 showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>Checkout and Card Testing</label>
+            <tab>samjuk_security</tab>
+            <resource>SamJUK_SecurityBase::config</resource>
+
+            <group id="general" translate="label comment" sortOrder="10" showInDefault="1">
+                <label>Attempt Log</label>
+                <comment><![CDATA[Every order placement on the storefront, REST, SOAP and GraphQL is stored in <code>samjuk_security_fraud_attempt</code> before payment is authorised, then marked failed, placed or blocked. Emails are stored only as an HMAC keyed with the install secret, plus the domain. No card data is stored.]]></comment>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                    <label>Keep attempts for (days)</label>
+                    <comment>Minimum 7. Default 90.</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="block_ttl" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Block for (seconds)</label>
+                    <comment><![CDATA[How long a detector in Block mode refuses further placements from the IP, email or cart that tripped it, and how long an IP detector lists the IP in the base blocklist. Base refuses to list allowlisted, admin, trusted proxy and private addresses. Default 3600.]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="deactivate_quote" translate="label comment" type="select" sortOrder="30" showInDefault="1">
+                    <label>Deactivate a refused cart</label>
+                    <comment><![CDATA[When a placement is refused, also mark its cart inactive so it cannot be retried. Off by default: an honest customer caught by a shared IP loses their basket.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="cardtest" translate="label comment" sortOrder="20" showInDefault="1">
+                <label>Card Testing</label>
+                <comment><![CDATA[Counted inline on every failed placement: the payment gateway declined, or anything else threw inside order submission. Each alert fires once per key per window. Block refuses the <em>next</em> placement from the same IP, email or cart for the block time; an order already placed is never cancelled.]]></comment>
+                <field id="ip_mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Failures per IP</label>
+                    <comment><![CDATA[HIGH <code>fraud.cardtest.ip</code>. Block also lists the IP in the base blocklist.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="ip_threshold" translate="label comment" type="text" sortOrder="11" showInDefault="1">
+                    <label>Count</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (5 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ip_mode" negative="1">off</field></depends>
+                </field>
+                <field id="ip_window" translate="label comment" type="text" sortOrder="12" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (900 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ip_mode" negative="1">off</field></depends>
+                </field>
+                <field id="email_mode" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>Failures per email</label>
+                    <comment><![CDATA[HIGH <code>fraud.cardtest.email</code>, keyed on the normalised email (case, +tags and Gmail dots folded).]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="email_threshold" translate="label comment" type="text" sortOrder="21" showInDefault="1">
+                    <label>Count</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (5 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="email_mode" negative="1">off</field></depends>
+                </field>
+                <field id="email_window" translate="label comment" type="text" sortOrder="22" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (3600 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="email_mode" negative="1">off</field></depends>
+                </field>
+                <field id="quote_mode" translate="label comment" type="select" sortOrder="30" showInDefault="1">
+                    <label>Failures per cart</label>
+                    <comment><![CDATA[HIGH <code>fraud.cardtest.quote</code>: one cart retried with card after card.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="quote_threshold" translate="label comment" type="text" sortOrder="31" showInDefault="1">
+                    <label>Count</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (3 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="quote_mode" negative="1">off</field></depends>
+                </field>
+                <field id="quote_window" translate="label comment" type="text" sortOrder="32" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (3600 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="quote_mode" negative="1">off</field></depends>
+                </field>
+                <field id="global_mode" translate="label comment" type="select" sortOrder="40" showInDefault="1">
+                    <label>Store-wide failure spike</label>
+                    <comment><![CDATA[CRITICAL <code>fraud.cardtest.global</code> when failures in 5 minutes exceed the larger of the floor and the multiplier times the 7-day average (refreshed daily by cron). Catches testers rotating IPs and emails. Log only.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\LogMode</source_model>
+                </field>
+                <field id="global_floor" translate="label comment" type="text" sortOrder="41" showInDefault="1">
+                    <label>Floor</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (20 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="global_mode" negative="1">off</field></depends>
+                </field>
+                <field id="global_multiplier" translate="label comment" type="text" sortOrder="42" showInDefault="1">
+                    <label>Multiplier</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (5 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="global_mode" negative="1">off</field></depends>
+                </field>
+                <field id="ratio_mode" translate="label comment" type="select" sortOrder="50" showInDefault="1">
+                    <label>Approval ratio collapse</label>
+                    <comment><![CDATA[CRITICAL <code>fraud.cardtest.ratio</code> when at least the minimum number of placements were tried in the window and more than the given percentage failed. Stripe calls this the strongest card testing signal. Log only.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\LogMode</source_model>
+                </field>
+                <field id="ratio_min_attempts" translate="label comment" type="text" sortOrder="51" showInDefault="1">
+                    <label>Minimum attempts</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (10 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ratio_mode" negative="1">off</field></depends>
+                </field>
+                <field id="ratio_percent" translate="label comment" type="text" sortOrder="52" showInDefault="1">
+                    <label>Failed above (%)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (70 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ratio_mode" negative="1">off</field></depends>
+                </field>
+                <field id="ratio_window" translate="label comment" type="text" sortOrder="53" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (900 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ratio_mode" negative="1">off</field></depends>
+                </field>
+            </group>
+            <group id="velocity" translate="label comment" sortOrder="30" showInDefault="1">
+                <label>Attempt Velocity</label>
+                <comment><![CDATA[Counted on every placement attempt, before payment, whatever the outcome. Block refuses the next placement from the IP for the block time.]]></comment>
+                <field id="ip_mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Attempts per IP</label>
+                    <comment><![CDATA[MEDIUM <code>fraud.velocity.ip</code>. A shared office, school or carrier IP can place many honest orders.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="ip_threshold" translate="label comment" type="text" sortOrder="11" showInDefault="1">
+                    <label>Count</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (15 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ip_mode" negative="1">off</field></depends>
+                </field>
+                <field id="ip_window" translate="label comment" type="text" sortOrder="12" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (3600 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="ip_mode" negative="1">off</field></depends>
+                </field>
+                <field id="emails_mode" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>Different emails per IP</label>
+                    <comment><![CDATA[HIGH <code>fraud.velocity.emails</code>: one source checking out as many people.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="emails_threshold" translate="label comment" type="text" sortOrder="21" showInDefault="1">
+                    <label>Count</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (5 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="emails_mode" negative="1">off</field></depends>
+                </field>
+                <field id="emails_window" translate="label comment" type="text" sortOrder="22" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment><![CDATA[Leave empty for this install's randomised default (3600 ±20%).]]></comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="emails_mode" negative="1">off</field></depends>
+                </field>
+            </group>
+            <group id="hold" translate="label comment" sortOrder="40" showInDefault="1">
+                <label>Hold Flagged Orders</label>
+                <comment><![CDATA[When an order is placed from an IP, email or cart that any detector in this section flagged within the lookback, put it on hold with a comment naming the detectors, and log HIGH <code>fraud.order.held</code>. Runs after the order is saved; orders are never cancelled. Orders a PSP put in payment review cannot be held and are left alone. Release with core's Unhold button.]]></comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1">
+                    <label>Hold flagged orders</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="lookback" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Lookback (seconds)</label>
+                    <comment>Default 3600.</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+            </group>
+            <group id="signatures" translate="label comment" sortOrder="50" showInDefault="1">
+                <label>Signatures</label>
+                <comment><![CDATA[Checks every placement against the signatures under <strong>Security Suite &gt; Fraud Signatures</strong>, added by hand or with <strong>Flag for Fraud</strong> on an order. Each is an HMAC of an email domain, a normalised address, a phone number or a name and address, keyed with the install secret; the plain values are never stored.]]></comment>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>On a match</label>
+                    <comment><![CDATA[HIGH <code>fraud.signature.match</code>. Block refuses the placement with a generic message before payment.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+            </group>
+            <group id="payment_info" translate="label comment" sortOrder="60" showInDefault="1">
+                <label>Payment Detail Saves</label>
+                <comment><![CDATA[Counts payment method saves (REST payment-information, set-payment-information, selected-payment-method and GraphQL setPaymentMethodOnCart) per IP and per cart. Log only. PSPs that confirm the card in the browser (Stripe PaymentIntents, Adyen Drop-in) never call Magento for a declined card, so those declines are invisible here.]]></comment>
+                <field id="velocity_mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Payment saves per IP or cart</label>
+                    <comment><![CDATA[MEDIUM <code>fraud.payment_info.velocity</code>.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\LogMode</source_model>
+                </field>
+                <field id="velocity_threshold" translate="label comment" type="text" sortOrder="11" showInDefault="1">
+                    <label>Saves</label>
+                    <comment>Leave empty for this install's randomised default (10 ±20%).</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="velocity_mode" negative="1">off</field></depends>
+                </field>
+                <field id="velocity_window" translate="label comment" type="text" sortOrder="12" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment>Leave empty for this install's randomised default (600 ±20%).</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="velocity_mode" negative="1">off</field></depends>
+                </field>
+            </group>
+            <group id="coupon" translate="label comment" sortOrder="70" showInDefault="1">
+                <label>Coupon Guessing</label>
+                <comment><![CDATA[Counts different invalid coupon codes per IP on the cart page, REST and GraphQL <code>applyCouponToCart</code>. Codes are held only as a truncated HMAC in the cache for the window. Core has no coupon lockout.]]></comment>
+                <field id="guessing_mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Invalid codes per IP</label>
+                    <comment><![CDATA[MEDIUM <code>fraud.coupon.guessing</code>. Block answers every further code from the IP, valid or not, with core's invalid code message until the window ends.]]></comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="guessing_threshold" translate="label comment" type="text" sortOrder="11" showInDefault="1">
+                    <label>Different codes</label>
+                    <comment>Leave empty for this install's randomised default (10 ±20%).</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="guessing_mode" negative="1">off</field></depends>
+                </field>
+                <field id="guessing_window" translate="label comment" type="text" sortOrder="12" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment>Leave empty for this install's randomised default (3600 ±20%).</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="guessing_mode" negative="1">off</field></depends>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

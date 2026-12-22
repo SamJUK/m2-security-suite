@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">security_events_listing.security_events_listing_data_source</item>
+        </item>
+    </argument>
+
+    <settings>
+        <spinner>security_events_columns</spinner>
+        <deps>
+            <dep>security_events_listing.security_events_listing_data_source</dep>
+        </deps>
+    </settings>
+
+    <dataSource name="security_events_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">event_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>SamJUK_SecurityBase::events_view</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider"
+                      name="security_events_listing_data_source">
+            <settings>
+                <requestFieldName>event_id</requestFieldName>
+                <primaryFieldName>event_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters"/>
+        <paging name="listing_paging"/>
+        <exportButton name="export_button"/>
+    </listingToolbar>
+
+    <columns name="security_events_columns">
+        <selectionsColumn name="ids">
+            <settings>
+                <indexField>event_id</indexField>
+            </settings>
+        </selectionsColumn>
+
+        <column name="event_id">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">ID</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+
+        <column name="severity" class="SamJUK\SecurityBase\Ui\Component\Listing\Column\Severity">
+            <settings>
+                <filter>select</filter>
+                <options class="SamJUK\SecurityBase\Model\Config\Source\Severity"/>
+                <label translate="true">Severity</label>
+                <dataType>select</dataType>
+                <bodyTmpl>ui/grid/cells/html</bodyTmpl>
+            </settings>
+        </column>
+
+        <column name="module">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Module</label>
+            </settings>
+        </column>
+
+        <column name="event_type">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Event Type</label>
+            </settings>
+        </column>
+
+        <column name="entity_type">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Entity Type</label>
+            </settings>
+        </column>
+
+        <column name="entity_id">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Entity ID</label>
+            </settings>
+        </column>
+
+        <column name="message">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Message</label>
+            </settings>
+        </column>
+
+        <column name="ip_address">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">IP Address</label>
+            </settings>
+        </column>
+
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date">
+            <settings>
+                <filter>dateRange</filter>
+                <label translate="true">Created At</label>
+                <dataType>date</dataType>
+            </settings>
+        </column>
+
+        <actionsColumn name="actions" class="SamJUK\SecurityBase\Ui\Component\Listing\Column\EventActions">
+            <settings>
+                <label translate="true">Actions</label>
+                <indexField>event_id</indexField>
+            </settings>
+        </actionsColumn>
+    </columns>
+
+</listing>

@@ -1,0 +1,103 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/** @var \SamJUK\SecurityBase\Block\Adminhtml\Operations $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->report();
+$settings = $block->can('SamJUK_SecurityBase::config');
+$ready = array_keys(array_filter($data['alerts'], static fn ($row) => $row['status'] === 'ready'));
+$active = count($data['modules']) - count(array_keys(array_column($data['modules'], 'mode'), 'inactive'));
+?>
+<div class="samjuk-security-report suite-setup">
+    <div class="security-heading">
+        <h2><?= $escaper->escapeHtml(__('First-run checklist')) ?></h2>
+        <?php if ($block->can('SamJUK_SecurityBase::events_view')): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('samjuk_security/dashboard/index')) ?>">
+                <?= $escaper->escapeHtml(__('View dashboard')) ?>
+            </a>
+        <?php endif ?>
+    </div>
+    <p><?= $escaper->escapeHtml(__('These checks refresh when you reload the page. Reviewing them leaves settings and baselines unchanged.')) ?></p>
+    <ol>
+        <li>
+            <h3><?= $escaper->escapeHtml(__('Check the installation')) ?></h3>
+            <?php if (!$data['monitoring_enabled']): ?>
+                <p class="message message-warning"><?= $escaper->escapeHtml(__('Security Base monitoring is off.')) ?></p>
+            <?php endif ?>
+            <p><?= $escaper->escapeHtml(__('Magento %1 · PHP %2 · %3 modules enabled', $data['magento'], $data['php'], $active)) ?></p>
+            <p><?= $escaper->escapeHtml($data['missing_tables']
+                ? __('Missing suite tables · %1. Check setup:db:status.', $data['missing_tables'])
+                : __('All required suite tables are present.')) ?></p>
+            <p><?= $escaper->escapeHtml(__('Run bin/magento security:health for the database, event chain and queue checks.')) ?></p>
+            <?php if ($settings): ?>
+                <a href="<?= $escaper->escapeUrl($block->settings()) ?>"><?= $escaper->escapeHtml(__('Open Security Base settings')) ?></a>
+            <?php endif ?>
+        </li>
+        <li>
+            <h3><?= $escaper->escapeHtml($data['cron']['current'] ? __('Cron is current') : __('Check Magento cron')) ?></h3>
+            <p><?= $escaper->escapeHtml(__('Heartbeat (UTC) %1 · Alert dispatch (UTC) %2', $data['cron']['heartbeat'] ?? __('Waiting'), $data['cron']['dispatch'] ?? __('Waiting'))) ?></p>
+            <?= $escaper->escapeHtml(__('Run Magento cron every minute. Allow time for the first heartbeat and dispatch.')) ?>
+        </li>
+        <li>
+            <h3><?= $escaper->escapeHtml(__('Verify client IP resolution')) ?></h3>
+            <p><?= $escaper->escapeHtml(!$data['forwarding'] ? __('Forwarded headers are off.')
+                : ($data['trusted_proxies'] ? __('Trusted proxies are configured.') : __('Forwarding is selected without trusted proxies.'))) ?></p>
+            <?= $escaper->escapeHtml(__('Behind a proxy, check the resolved IP from two different connections before enabling enforcement.')) ?>
+        </li>
+        <li>
+            <h3><?= $escaper->escapeHtml(__('Test alert delivery')) ?></h3>
+            <p><?= $escaper->escapeHtml($ready ? __('Send one test directly to a saved destination and confirm receipt. This bypasses the queue.')
+                : __('Enable a channel and save its destination under Alerting, then return here to test it.')) ?></p>
+            <?php if ($ready && !$block->can('SamJUK_SecurityBase::test_alert')): ?>
+                <p><?= $escaper->escapeHtml(__('Ask an administrator with permission to send test alerts.')) ?></p>
+            <?php endif ?>
+            <?php if ($settings && !$ready): ?>
+                <a href="<?= $escaper->escapeUrl($block->settings()) ?>"><?= $escaper->escapeHtml(__('Configure alerts')) ?></a>
+            <?php endif ?>
+            <?php if ($ready && $block->can('SamJUK_SecurityBase::test_alert')): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('samjuk_security/setup/send')) ?>">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                    <?php foreach ($ready as $code): ?>
+                        <button class="action-secondary" type="submit" name="channel" value="<?= $escaper->escapeHtmlAttr($code) ?>">
+                            <?= $escaper->escapeHtml(__('Send %1 test', ucfirst($code))) ?>
+                        </button>
+                    <?php endforeach ?>
+                </form>
+            <?php endif ?>
+        </li>
+        <li>
+            <h3><?= $escaper->escapeHtml(__('Review baselines and findings')) ?></h3>
+            <?php foreach ($data['findings'] as $module => $row): ?>
+                <p>
+                    <?php if ($block->can('SamJUK_Security' . $module . '::view')): ?>
+                        <a href="<?= $escaper->escapeUrl($block->getUrl('samjuk_security/' . strtolower($module) . '_drift/index')) ?>">
+                            <?= $escaper->escapeHtml(__('%1 Drift', $module)) ?>
+                        </a>
+                    <?php else: ?>
+                        <?= $escaper->escapeHtml($module) ?>
+                    <?php endif ?>
+                    <?= $escaper->escapeHtml(__('· %1 · %2 open', $row['baseline'] ? __('Baseline present') : __('Baseline missing'), $row['open'] ?? __('Unknown'))) ?>
+                </p>
+            <?php endforeach ?>
+            <p><?= $escaper->escapeHtml(__('Compare changes against a trusted deployment before accepting any new baseline.')) ?></p>
+            <?php if ($block->can('SamJUK_SecurityBase::scorecard')): ?>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('samjuk_security/scorecard/index')) ?>"><?= $escaper->escapeHtml(__('Review hardening scorecard')) ?></a>
+            <?php endif ?>
+        </li>
+        <li>
+            <h3><?= $escaper->escapeHtml(__('Review enforcement')) ?></h3>
+            <p><?= $escaper->escapeHtml(__('Blocklist mode · %1', $block->mode($data['modules']['Base']['mode']))) ?></p>
+            <?= $escaper->escapeHtml(__('Start in monitoring mode. Review events and allowlist trusted networks before enabling individual rules.')) ?>
+        </li>
+    </ol>
+    <?php if ($block->can('SamJUK_SecurityBase::diagnostics')): ?>
+        <h2><?= $escaper->escapeHtml(__('Support diagnostics')) ?></h2>
+        <p><?= $escaper->escapeHtml(__('Review the JSON before sharing. It includes versions, modes, counts and run times. It excludes event contents, addresses and credentials.')) ?></p>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('samjuk_security/setup/download')) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+            <button class="action-secondary" type="submit"><?= $escaper->escapeHtml(__('Download diagnostics')) ?></button>
+        </form>
+    <?php endif ?>
+</div>

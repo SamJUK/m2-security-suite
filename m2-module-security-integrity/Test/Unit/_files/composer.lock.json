@@ -1,0 +1,11 @@
+{
+    "packages": [
+        {"name": "acme/good", "version": "1.2.0", "type": "magento2-module"},
+        {"name": "acme/drifted", "version": "2.0.0", "type": "library"},
+        {"name": "acme/gone", "version": "3.0.0", "type": "library"},
+        {"name": "acme/meta", "version": "1.0.0", "type": "metapackage"}
+    ],
+    "packages-dev": [
+        {"name": "acme/devtool", "version": "0.1.0", "type": "library"}
+    ]
+}

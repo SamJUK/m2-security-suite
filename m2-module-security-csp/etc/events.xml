@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="config_data_save_after">
+        <observer name="samjuk_security_csp_mode_guard" instance="SamJUK\SecurityCsp\Observer\CspModeWeakened"/>
+    </event>
+    <event name="admin_system_config_changed_section_samjuk_security_csp">
+        <observer name="samjuk_security_config_watch" instance="SamJUK\SecurityBase\Observer\RecordConfigSectionChange"/>
+    </event>
+</config>

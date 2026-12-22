@@ -1,0 +1,68 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/** @var \SamJUK\SecurityAudit\Block\Adminhtml\Drift\View $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$drift = $block->getDrift();
+if (!$drift) {
+    return;
+}
+$actor = $drift['actor'] ?? null;
+?>
+<div class="samjuk-audit-drift samjuk-security-report">
+    <p><a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>">&larr; <?= $escaper->escapeHtml(__('Back to drift')) ?></a></p>
+    <table class="admin__table-secondary">
+        <tbody>
+        <tr><th><?= $escaper->escapeHtml(__('Entity')) ?></th><td><?= $escaper->escapeHtml($block->describe()) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Type / ID')) ?></th><td><?= $escaper->escapeHtml($drift['entity_type'] . ' / ' . $drift['entity_id']) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Kind')) ?></th><td><?= $escaper->escapeHtml($drift['kind']) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Detected')) ?></th><td><?= $escaper->escapeHtml($drift['detected_at']) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Status')) ?></th><td><?= $escaper->escapeHtml($drift['status']) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Source')) ?></th><td><?= $escaper->escapeHtml($actor
+            ? __('Through Magento (%1) by %2', $actor['via'] ?? '?', $actor['username'] ?? '?')
+            : __('Outside Magento: no save hook saw this change')) ?></td></tr>
+        <?php if ($drift['acknowledged_by']): ?>
+            <tr><th><?= $escaper->escapeHtml(__('Acknowledged')) ?></th><td><?= $escaper->escapeHtml(
+                $drift['acknowledged_by'] . ' at ' . $drift['acknowledged_at'] . ': ' . $drift['note']
+            ) ?></td></tr>
+        <?php endif; ?>
+        </tbody>
+    </table>
+
+    <h2><?= $escaper->escapeHtml(__('Changed fields')) ?></h2>
+    <div class="security-scroll" tabindex="0">
+    <table class="data-grid">
+        <thead><tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Field')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Before')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('After')) ?></th>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($block->getDiffRows() as $field => $row): ?>
+            <tr>
+                <td><?= $escaper->escapeHtml($field) ?></td>
+                <td><pre><?= $escaper->escapeHtml($row['before']) ?></pre></td>
+                <td><pre><?= $escaper->escapeHtml($row['after']) ?></pre></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    </div>
+
+    <?php if ($block->canAcknowledge()): ?>
+        <h2><?= $escaper->escapeHtml(__('Acknowledge')) ?></h2>
+        <p><?= $escaper->escapeHtml(__('Acknowledging accepts the current database state as the snapshot and closes every open drift for this entity. It is refused if the entity has changed again since this drift was detected.')) ?></p>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getAcknowledgeUrl()) ?>">
+            <input name="form_key" type="hidden" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+            <div class="admin__field _required">
+                <label class="admin__field-label" for="samjuk-audit-note"><span><?= $escaper->escapeHtml(__('Note (who made this change and why)')) ?></span></label>
+                <div class="admin__field-control">
+                    <textarea id="samjuk-audit-note" name="note" class="admin__control-textarea" rows="3" required></textarea>
+                </div>
+            </div>
+            <button type="submit" class="action-primary"><?= $escaper->escapeHtml(__('Acknowledge drift')) ?></button>
+        </form>
+    <?php endif; ?>
+</div>

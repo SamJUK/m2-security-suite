@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="SamJUK_SecurityCsp::reports"
+             title="CSP Reports"
+             translate="title"
+             module="SamJUK_SecurityCsp"
+             sortOrder="60"
+             parent="SamJUK_SecurityBase::security_menu"
+             action="samjuk_security/csp/index"
+             resource="SamJUK_SecurityCsp::reports"/>
+        <add id="SamJUK_SecurityCsp::inventory"
+             title="Payment Page Inventory"
+             translate="title"
+             module="SamJUK_SecurityCsp"
+             sortOrder="61"
+             parent="SamJUK_SecurityBase::security_menu"
+             action="samjuk_security/csp/inventory"
+             resource="SamJUK_SecurityCsp::inventory"/>
+    </menu>
+</config>

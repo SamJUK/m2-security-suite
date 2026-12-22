@@ -1,0 +1,183 @@
+/* Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0. */
+/* SPDX-License-Identifier: OSL-3.0 */
+
+.samjuk-security-severity {
+    display: inline-block;
+    padding: .2rem .7rem;
+    text-transform: capitalize;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+.samjuk-security-severity--critical { background: #fadbd8; color: #961c10; }
+.samjuk-security-severity--high { background: #ffe5d2; color: #963900; }
+.samjuk-security-severity--medium { background: #fcf0c6; color: #735000; }
+.samjuk-security-severity--low { background: #dbf0f4; color: #005c73; }
+.samjuk-security-severity--info { background: #e8eaec; color: #424a50; }
+
+.samjuk-security-text--critical { color: #ad2217; }
+.samjuk-security-text--high { color: #b04600; }
+.samjuk-security-text--medium { color: #886000; }
+.samjuk-security-text--low { color: #006781; }
+.samjuk-security-text--info { color: #53636d; }
+
+.samjuk-security-page .admin__table-secondary td,
+.samjuk-security-report,
+.samjuk-security-page pre {
+    overflow-wrap: anywhere;
+}
+.samjuk-security-page pre { white-space: pre-wrap; }
+.samjuk-security-event-data {
+    background: #f8f8f8;
+    border: 1px solid #ccc;
+    padding: 1.5rem;
+}
+.samjuk-security-report h2 {
+    font-size: 2rem;
+    font-weight: 400;
+    padding-bottom: .7rem;
+    margin: 2.8rem 0 1.4rem;
+    border-bottom: 1px solid #ccc;
+}
+.samjuk-security-report > h2:first-child { margin-top: 0; }
+.samjuk-security-report code { white-space: normal; }
+.samjuk-security-report .security-scroll { overflow: auto; }
+.samjuk-security-report .security-scroll .data-grid { min-width: 68rem; }
+.samjuk-security-report details th { white-space: nowrap; }
+.samjuk-security-report .security-scroll form { min-width: 16rem; }
+.samjuk-security-report .security-scroll input { width: 100%; margin-bottom: .8rem; }
+.samjuk-security-report .security-empty {
+    background: #f5f5f5;
+    padding: 1.5rem;
+    color: #514943;
+}
+.samjuk-security-report .security-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: #f8f8f8;
+    border: 1px solid #d6d6d6;
+    font-variant-numeric: tabular-nums;
+}
+.samjuk-security-report .security-metrics > div {
+    padding: 1.5rem 2rem;
+    box-shadow: inset 0 .3rem currentColor;
+    font-weight: 600;
+}
+.samjuk-security-report .security-metrics > div + div { border-left: 1px solid #ddd; }
+.samjuk-security-report .security-metrics strong {
+    display: block;
+    font-size: 3rem;
+    line-height: 1.3;
+    font-weight: 600;
+    margin-top: .4rem;
+}
+.samjuk-security-report .security-metrics small { font-size: 1.5rem; color: #555; }
+.samjuk-security-report .security-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.samjuk-security-report .security-heading h2 { margin: 0 0 .7rem; border: 0; }
+.samjuk-security-report .security-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+}
+.samjuk-security-report .event-list { list-style: none; margin: 0; padding: 0; }
+.samjuk-security-report .event-list li { padding: 1rem 0; border-bottom: 1px solid #ddd; }
+.samjuk-security-report .event-time { color: #555; font-size: 1.2rem; }
+.samjuk-security-report .chart { position: relative; height: 22rem; margin-bottom: 1rem; }
+.samjuk-security-report summary { color: #006bb4; cursor: pointer; }
+.samjuk-security-report details table { margin-top: 1rem; }
+.samjuk-security-report .security-columns .data-grid :is(th,td):last-child:not([colspan]) {
+    width: 8rem;
+    text-align: right;
+}
+.samjuk-security-page .samjuk-fraud-signature-form .admin__field > .admin__field-control:only-child {
+    margin-left: calc(25% + 1.5rem);
+}
+
+@media (max-width: 1023px) {
+    body.samjuk-security-page { min-width: 0; }
+    .samjuk-security-page .page-content,
+    .samjuk-security-page .page-header,
+    .samjuk-security-page .page-footer { padding-inline: 1.5rem; }
+    .samjuk-security-page .notices-wrapper { margin-inline: 1.5rem; }
+    .samjuk-security-page .page-header .page-title { font-size: 2.2rem; }
+    .samjuk-security-page .page-header [class*="col-"],
+    .samjuk-security-page .page-footer [class*="col-"] { width: 100%; }
+    .samjuk-security-report .security-columns { grid-template-columns: minmax(0, 1fr); }
+    .samjuk-security-report .security-columns section + section .data-grid { margin-top: 2rem; }
+    .samjuk-security-report .security-metrics > div { padding: 1.2rem; }
+}
+@media (max-width: 700px) {
+    .samjuk-security-report .security-heading { display: block; margin-bottom: 1rem; }
+    .samjuk-security-report .security-heading a { display: block; }
+    .samjuk-security-report .security-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .samjuk-security-report .security-metrics > div:first-child { grid-column: 1 / -1; }
+    .samjuk-security-report .security-metrics strong { font-size: 2.4rem; }
+    .samjuk-security-page .admin__fieldset > .admin__field > .admin__field-label,
+    .samjuk-security-page .admin__fieldset > .admin__field > .admin__field-control,
+    .samjuk-security-page .samjuk-fraud-signature-form .admin__field > .admin__field-control:only-child {
+        width: 100%;
+        text-align: left;
+        margin-left: 0;
+        float: none;
+    }
+    .samjuk-security-page .admin__fieldset > .admin__field > .admin__field-label {
+        display: block;
+        margin-bottom: .8rem;
+    }
+    .samjuk-security-page .admin__fieldset > .admin__field { margin-left: 0; }
+    .samjuk-security-page .admin__control-select { max-width: 100%; }
+}
+@media (max-width: 700px) {
+    .samjuk-security-page .message-system-action-dropdown { float: none; margin: 1rem 0 0 1rem; }
+    .samjuk-security-page .page-header { padding-bottom: 2rem; }
+    .samjuk-security-page .admin-user-account-text { max-width: 8rem; }
+}
+.samjuk-security-page .admin__table-secondary th { overflow-wrap: normal; }
+
+.security-operations { margin-bottom: 2.8rem; }
+.suite-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    border-block: 1px solid #ccc;
+    background: #f8f8f8;
+    margin-bottom: 1.2rem;
+}
+.suite-summary > div { padding: 1.5rem; }
+.suite-summary strong { display: block; margin-bottom: .4rem; font-size: 1.6rem; }
+.suite-summary a + a { margin-left: .8rem; }
+.suite-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #ddd;
+}
+.suite-line span { text-align: right; }
+.suite-line small { display: block; color: #555; font-size: 1.3rem; }
+.suite-setup ol { list-style: none; padding: 0; counter-reset: step; }
+.suite-setup li {
+    counter-increment: step;
+    position: relative;
+    border-top: 1px solid #ccc;
+    padding: 1.8rem 0 1.8rem 5rem;
+}
+.suite-setup li::before {
+    content: counter(step);
+    background: #514943;
+    color: white;
+    font-weight: 600;
+    text-align: center;
+    border-radius: 50%;
+    width: 3.2rem;
+    line-height: 3.2rem;
+    position: absolute;
+    left: 0;
+}
+.suite-setup h3 { font-size: 1.7rem; font-weight: 600; margin: .4rem 0 .8rem; }
+.suite-setup li p { margin: 0 0 .6rem; }
+.suite-setup button { margin: .6rem .6rem 0 0; }
+.suite-line > strong { flex-shrink: 0; }

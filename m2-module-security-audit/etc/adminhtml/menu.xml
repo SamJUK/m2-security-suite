@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="SamJUK_SecurityAudit::drift"
+             title="Audit Drift"
+             translate="title"
+             module="SamJUK_SecurityAudit"
+             sortOrder="40"
+             parent="SamJUK_SecurityBase::security_menu"
+             action="samjuk_security/audit_drift/index"
+             resource="SamJUK_SecurityAudit::view"/>
+    </menu>
+</config>

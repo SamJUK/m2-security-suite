@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="samjuk_security_integrity_tripwire_seen" resource="default" engine="innodb"
+           comment="Executable files the tripwire has reported, for re-alert throttling and acknowledge">
+        <column xsi:type="int" name="seen_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="path" length="512" nullable="false"/>
+        <column xsi:type="varchar" name="hash" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="reason" length="32" nullable="false"/>
+        <column xsi:type="bigint" name="size" unsigned="true" nullable="true"/>
+        <column xsi:type="int" name="mtime" unsigned="true" nullable="true"/>
+        <column xsi:type="timestamp" name="first_seen" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <column xsi:type="timestamp" name="last_seen" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <column xsi:type="timestamp" name="last_alerted_at" nullable="true"/>
+        <column xsi:type="smallint" name="acknowledged" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="acknowledged_by" length="255" nullable="true"/>
+        <column xsi:type="timestamp" name="acknowledged_at" nullable="true"/>
+        <column xsi:type="text" name="note" nullable="true"/>
+        <column xsi:type="varchar" name="quarantined_to" length="255" nullable="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="seen_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SAMJUK_SECURITY_INTEGRITY_TRIPWIRE_SEEN_PATH">
+            <column name="path"/>
+        </constraint>
+    </table>
+    <table name="samjuk_security_integrity_manifest" resource="default" engine="innodb"
+           comment="Deploy-time file manifest: keyed hash, size and mode per path">
+        <column xsi:type="int" name="manifest_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="path" length="512" nullable="false"/>
+        <column xsi:type="varchar" name="hash" length="64" nullable="false" comment="HMAC-SHA256 keyed with the install secret"/>
+        <column xsi:type="bigint" name="size" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="mode" length="8" nullable="false" default=""/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="manifest_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SAMJUK_SECURITY_INTEGRITY_MANIFEST_PATH">
+            <column name="path"/>
+        </constraint>
+    </table>
+    <table name="samjuk_security_integrity_drift" resource="default" engine="innodb"
+           comment="Differences from the manifest, tripwire hits and package findings">
+        <column xsi:type="int" name="drift_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="source" length="16" nullable="false" comment="manifest, tripwire, package"/>
+        <column xsi:type="varchar" name="path" length="512" nullable="false"/>
+        <column xsi:type="varchar" name="kind" length="32" nullable="false"
+                comment="added, changed, removed; package: unknown, missing, unlocked, version, autoload, suspicious"/>
+        <column xsi:type="varchar" name="severity" length="16" nullable="false"/>
+        <column xsi:type="varchar" name="before_hash" length="64" nullable="true"/>
+        <column xsi:type="varchar" name="after_hash" length="64" nullable="true"/>
+        <column xsi:type="bigint" name="size" unsigned="true" nullable="true"/>
+        <column xsi:type="int" name="mtime" unsigned="true" nullable="true"/>
+        <column xsi:type="text" name="detail" nullable="true" comment="JSON"/>
+        <column xsi:type="timestamp" name="detected_at" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" default="open" comment="open, acknowledged"/>
+        <column xsi:type="text" name="note" nullable="true"/>
+        <column xsi:type="varchar" name="acknowledged_by" length="255" nullable="true"/>
+        <column xsi:type="timestamp" name="acknowledged_at" nullable="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="drift_id"/>
+        </constraint>
+        <index referenceId="SAMJUK_SECURITY_INTEGRITY_DRIFT_SOURCE_PATH_STATUS" indexType="btree">
+            <column name="source"/>
+            <column name="path"/>
+            <column name="status"/>
+        </index>
+        <index referenceId="SAMJUK_SECURITY_INTEGRITY_DRIFT_STATUS_DETECTED_AT" indexType="btree">
+            <column name="status"/>
+            <column name="detected_at"/>
+        </index>
+    </table>
+</schema>

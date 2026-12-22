@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="samjuk_security_audit" translate="label" sortOrder="30"
+                 showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>Audit</label>
+            <tab>samjuk_security</tab>
+            <resource>SamJUK_SecurityBase::config</resource>
+
+            <group id="scan" translate="label comment" sortOrder="10" showInDefault="1">
+                <label>Drift Scan</label>
+                <comment><![CDATA[Compares admin users, ACL roles, integrations, OAuth access tokens, 2FA user config, critical <code>core_config_data</code> paths, CMS blocks and pages, layout updates, widgets, email templates, cron jobs and <code>app/etc/config.php</code> module state with the accepted snapshot. Anything that differs without a matching save through Magento is drift. Run it by hand with <code>bin/magento security:audit:scan</code>.]]></comment>
+                <field id="schedule" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                    <label>Schedule</label>
+                    <comment>Cron expression. Default */15 * * * *. The base heartbeat reports when cron stops.</comment>
+                </field>
+            </group>
+
+            <group id="drift" translate="label" sortOrder="20" showInDefault="1">
+                <label>Drift Handling</label>
+                <field id="auto_accept_via_magento" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Accept changes made through Magento</label>
+                    <comment>Yes: admin, API and CLI saves move the snapshot straight away and are logged as expected changes. No: every change, including admin saves, stays open until someone acknowledges it.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="default_severity" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>Severity for other types</label>
+                    <comment>Admin users, roles, integrations, OAuth tokens, 2FA, cron jobs and module state drift are always CRITICAL; config, CMS, layout, widget and email template drift is HIGH, or CRITICAL when it matches a content signature. This applies to types added by other modules.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Severity</source_model>
+                </field>
+                <field id="extra_config_paths" translate="label comment" type="textarea" sortOrder="30" showInDefault="1">
+                    <label>Extra config paths</label>
+                    <comment><![CDATA[One SQL LIKE pattern per line, e.g. <code>catalog/seo/%</code>. Lines starting with # are ignored. After changing this, run <code>bin/magento security:audit:baseline --type=config</code> or every row the new patterns match is reported as added.]]></comment>
+                </field>
+            </group>
+
+            <group id="content" translate="label comment" sortOrder="30" showInDefault="1">
+                <label>Content Signatures</label>
+                <comment><![CDATA[CMS blocks and pages, layout updates, widgets, email templates and <code>design/head/*</code> / <code>design/footer/*</code> config are checked for skimmer markers whenever they change. A hit raises the event to CRITICAL.]]></comment>
+                <field id="trusted_hosts" translate="label comment" type="textarea" sortOrder="10" showInDefault="1">
+                    <label>Trusted script and iframe hosts</label>
+                    <comment><![CDATA[One host per line, e.g. <code>www.googletagmanager.com</code> or <code>youtube.com</code> (covers subdomains). The store's own base URLs are always trusted. A <code>&lt;script src&gt;</code> or <code>&lt;iframe&gt;</code> loading from anywhere else is flagged.]]></comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

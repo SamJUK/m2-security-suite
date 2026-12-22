@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="samjuk_security_webapi" translate="label" sortOrder="20"
+                 showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>REST and GraphQL</label>
+            <tab>samjuk_security</tab>
+            <resource>SamJUK_SecurityBase::config</resource>
+
+            <group id="inspector" translate="label comment" sortOrder="10" showInDefault="1">
+                <label>Request Inspector</label>
+                <comment><![CDATA[Scans REST and GraphQL bodies, query strings and a few headers for the payload shapes used by CosmicSting, SessionReaper, StyleSmuggler, PolyShell and TrojanOrder. Every hit is a HIGH event. Block answers <code>400 Bad request</code>. SOAP is not inspected.]]></comment>
+                <field id="rule_php_class_reference" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>PHP class references</label>
+                    <comment>Namespaced class names in values, e.g. Magento\Framework\DataObject or Aws\S3\S3Client.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="rule_serialized_object" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>Serialized PHP objects</label>
+                    <comment>O:n:", C:n:" and a:n:{ markers.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="rule_template_directive" translate="label comment" type="select" sortOrder="30" showInDefault="1">
+                    <label>Template directives</label>
+                    <comment>{{var ...}}, {{block ...}}, {{config ...}} and the other Magento filter directives.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="rule_xml_entity" translate="label comment" type="select" sortOrder="40" showInDefault="1">
+                    <label>XML entities</label>
+                    <comment>DOCTYPE and ENTITY declarations, SYSTEM and PUBLIC identifiers.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="rule_php_code" translate="label comment" type="select" sortOrder="50" showInDefault="1">
+                    <label>PHP code</label>
+                    <comment>PHP open tags and phar stubs, including inside base64 file uploads (base64_encoded_data and long base64 values).</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="rule_suspicious_keys" translate="label comment" type="select" sortOrder="60" showInDefault="1">
+                    <label>Suspicious keys and nesting (anonymous only)</label>
+                    <comment>Denylisted keys at any depth, and nesting deeper than the limit below. Anonymous REST routes and guest GraphQL only.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="suspicious_keys" translate="label comment" type="textarea" sortOrder="61" showInDefault="1">
+                    <label>Key denylist</label>
+                    <comment>One key per line, case-insensitive. Lines starting with # are ignored.</comment>
+                    <depends><field id="rule_suspicious_keys" negative="1">off</field></depends>
+                </field>
+                <field id="max_depth" translate="label comment" type="text" sortOrder="62" showInDefault="1">
+                    <label>Maximum nesting depth</label>
+                    <comment>A guest cart item with a file custom option is 8 levels deep. Leave empty for this install's randomised default (10 ±20%, so never below 8).</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="rule_suspicious_keys" negative="1">off</field></depends>
+                </field>
+                <field id="rule_oversized_anonymous_body" translate="label comment" type="select" sortOrder="70" showInDefault="1">
+                    <label>Oversized anonymous body</label>
+                    <comment>Bodies over 2 MB are never pattern-scanned; only this rule applies to them.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="max_anonymous_body_kb" translate="label comment" type="text" sortOrder="71" showInDefault="1">
+                    <label>Anonymous body limit (KB)</label>
+                    <comment>Leave empty for this install's randomised default (256 ±20%).</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="rule_oversized_anonymous_body" negative="1">off</field></depends>
+                </field>
+                <field id="inspect_trusted" translate="label comment" type="select" sortOrder="80" showInDefault="1">
+                    <label>Inspect admin and integration requests</label>
+                    <comment>Off by default. Admin and integration payloads legitimately carry CMS markup, templates and serialized config.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="path_allowlist" translate="label comment" type="textarea" sortOrder="90" showInDefault="1">
+                    <label>Endpoint allowlist</label>
+                    <comment><![CDATA[One regular expression per line, no delimiters, matched against the path without the store code (<code>/V1/guest-carts/abc/items</code>, <code>/graphql</code>). Matching requests are not inspected. Invalid expressions are ignored and logged.]]></comment>
+                </field>
+            </group>
+
+            <group id="guest_cart_order" translate="label comment" sortOrder="20" showInDefault="1">
+                <label>Guest Cart Order Route</label>
+                <comment><![CDATA[<code>PUT /V1/guest-carts/:cartId/order</code> is an anonymous core route that places an order for a guest cart. reCAPTCHA does not cover it: Magento_ReCaptchaCheckout protects only <code>savePaymentInformationAndPlaceOrder</code> and the GraphQL placeOrder resolvers. Luma and most PWA checkouts never call it. Card testers do.]]></comment>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Mode</label>
+                    <comment>Off by default because block removes a core route. Log records a MEDIUM event per call. Block answers 404 as if the route did not exist. Run Log first and check nothing legitimate calls it.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+            </group>
+
+            <group id="integration_allowlist" translate="label comment" sortOrder="30" showInDefault="1">
+                <label>Integration IP Allowlist</label>
+                <comment><![CDATA[Rules live under Security &gt; Integration IP Allowlist. Enforcement keys off the authenticated caller, so it covers OAuth-signed requests and integration tokens used as bearer, on REST and GraphQL. SOAP is not covered. An integration with no rules is not restricted. The client IP is whatever Magento resolves, so behind a CDN configure trusted proxies first.]]></comment>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Mode</label>
+                    <comment>Log records a HIGH event, at most once per integration and IP every 10 minutes. Block answers 403.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="new_ip_mode" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>New source IP</label>
+                    <comment>MEDIUM event when an integration is used from an IP it has not used in the last 30 days. Works without any allowlist rules.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\LogMode</source_model>
+                </field>
+            </group>
+
+            <group id="graphql_guards" translate="label" sortOrder="40" showInDefault="1">
+                <label>GraphQL Limits</label>
+                <field id="enforce_with_detail" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Enforce limits in developer mode</label>
+                    <comment><![CDATA[Core skips the query depth (20), complexity (1000), field count, alias and introspection limits whenever it shows exception detail, which is developer mode or <code>display_errors</code>. A store left in developer mode then accepts unbounded queries. Yes applies the same limits regardless.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+
+            <group id="cart_velocity" translate="label comment" sortOrder="50" showInDefault="1">
+                <label>Cart Creation Velocity</label>
+                <comment>Counts empty carts created per client IP over REST, SOAP and GraphQL (POST /V1/guest-carts, createEmptyCart, createGuestCart). A burst of fresh guest carts is a cheap card-testing and quote-flood signal. Counters live in the cache backend, not the database. Admin and integration callers are not counted.</comment>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Mode</label>
+                    <comment>Log records one MEDIUM event per IP per window. Block refuses further carts with "Too many carts" until the window ends. Shared egress IPs (offices, mobile carriers, a CDN without trusted proxies) count as one client.</comment>
+                    <source_model>SamJUK\SecurityBase\Model\Config\Source\Mode</source_model>
+                </field>
+                <field id="threshold" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Carts per window</label>
+                    <comment>Leave empty for this install's randomised default (30 ±20%).</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="window" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>Window (seconds)</label>
+                    <comment>Fixed window. Leave empty for this install's randomised default (600 ±20%).</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

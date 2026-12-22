@@ -1,0 +1,55 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/** @var \SamJUK\SecurityIntegrity\Block\Adminhtml\Drift\View $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$drift = $block->getDrift();
+if (!$drift) {
+    return;
+}
+$rows = [
+    (string) __('Path') => $drift['path'],
+    (string) __('Source') => $drift['source'],
+    (string) __('Kind') => $drift['kind'],
+    (string) __('Severity') => $drift['severity'],
+    (string) __('Detected') => $drift['detected_at'],
+    (string) __('Status') => $drift['status'],
+    (string) __('Hash before') => $drift['before_hash'] ?? '(none)',
+    (string) __('Hash after') => $drift['after_hash'] ?? '(none)',
+    (string) __('Size') => $drift['size'] ?? '',
+    (string) __('Modified') => $drift['mtime'] ? gmdate('Y-m-d H:i:s', (int) $drift['mtime']) . ' UTC' : '',
+];
+if ($drift['acknowledged_by']) {
+    $rows[(string) __('Acknowledged')] = $drift['acknowledged_by'] . ' at ' . $drift['acknowledged_at'] . ': ' . $drift['note'];
+}
+?>
+<div class="samjuk-integrity-drift">
+    <p><a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>">&larr; <?= $escaper->escapeHtml(__('Back to drift')) ?></a></p>
+    <table class="admin__table-secondary">
+        <tbody>
+        <?php foreach ($rows as $label => $value): ?>
+            <tr><th><?= $escaper->escapeHtml($label) ?></th><td><?= $escaper->escapeHtml((string) $value) ?></td></tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+
+    <h2><?= $escaper->escapeHtml(__('Detail')) ?></h2>
+    <pre><?= $escaper->escapeHtml($block->getDetailJson()) ?></pre>
+
+    <?php if ($block->canAcknowledge()): ?>
+        <h2><?= $escaper->escapeHtml(__('Acknowledge')) ?></h2>
+        <p><?= $escaper->escapeHtml($block->getAcknowledgeHelp()) ?></p>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getAcknowledgeUrl()) ?>">
+            <input name="form_key" type="hidden" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+            <div class="admin__field _required">
+                <label class="admin__field-label" for="samjuk-integrity-note"><span><?= $escaper->escapeHtml(__('Note (who made this change and why)')) ?></span></label>
+                <div class="admin__field-control">
+                    <textarea id="samjuk-integrity-note" name="note" class="admin__control-textarea" rows="3" required></textarea>
+                </div>
+            </div>
+            <button type="submit" class="action-primary"><?= $escaper->escapeHtml(__('Acknowledge drift')) ?></button>
+        </form>
+    <?php endif; ?>
+</div>

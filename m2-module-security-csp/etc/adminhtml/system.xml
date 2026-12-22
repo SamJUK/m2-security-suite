@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="samjuk_security_csp" translate="label" sortOrder="60"
+                 showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>CSP and Payment Page Monitor</label>
+            <tab>samjuk_security</tab>
+            <resource>SamJUK_SecurityBase::config</resource>
+
+            <group id="general" translate="label" sortOrder="10" showInDefault="1">
+                <label>Payment Routes and Skimmer Domains</label>
+                <field id="payment_paths" translate="label comment" type="textarea" sortOrder="10" showInDefault="1">
+                    <label>Payment paths</label>
+                    <comment><![CDATA[One per line. A page is a payment route when its path (without query) equals an entry or starts with the entry followed by <code>/</code>. Matched per path, not as a substring. Default <code>checkout</code>, <code>onepage</code>, <code>hyva-checkout</code>.]]></comment>
+                </field>
+                <field id="skimmer_domains" translate="label comment" type="textarea" sortOrder="20" showInDefault="1">
+                    <label>Known skimmer domains</label>
+                    <comment><![CDATA[One per line, subdomains included. A CSP report or a scanned script from one of these is CRITICAL.]]></comment>
+                </field>
+            </group>
+
+            <group id="ingest" translate="label comment" sortOrder="20" showInDefault="1">
+                <label>CSP Report Receiver</label>
+                <comment><![CDATA[Set Stores &gt; Configuration &gt; Security &gt; Content Security Policy &gt; Storefront &gt; Report URI to <code>https://&lt;store&gt;/security_csp/report/index</code>. Accepts <code>application/csp-report</code> and <code>application/reports+json</code> up to 64 KB and 20 reports per request. Do not point the admin report URI here: admin URLs carry the secret admin path.]]></comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1">
+                    <label>Accept reports</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="rate_per_minute" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Requests per IP per minute</label>
+                    <comment>Beyond this the endpoint answers 204 and ignores the body. Leave empty for this install's randomised default (60 ±20%).</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="ignored_hosts" translate="label comment" type="textarea" sortOrder="30" showInDefault="1">
+                    <label>Ignored blocked hosts</label>
+                    <comment><![CDATA[One per line, subdomains included. Reports for these are dropped. Browser extension schemes are always dropped.]]></comment>
+                </field>
+                <field id="new_origin_days" translate="label comment" type="text" sortOrder="40" showInDefault="1">
+                    <label>New origin window (days)</label>
+                    <comment>A directive and blocked host not reported for this long alerts again. Default 30.</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="alerts_per_hour" translate="label comment" type="text" sortOrder="50" showInDefault="1">
+                    <label>New origin alerts per hour</label>
+                    <comment>Caps HIGH, MEDIUM and LOW new-origin events so forged reports cannot flood the log. CRITICAL is never capped. Default 30.</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="60" showInDefault="1">
+                    <label>Keep sampled reports for (days)</label>
+                    <comment>Default 30.</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+            </group>
+
+            <group id="page_scan" translate="label comment" sortOrder="30" showInDefault="1">
+                <label>Payment Page Scan (PCI DSS 6.4.3 and 11.6.1)</label>
+                <comment><![CDATA[Fetches each path from the default store view's base URL as an anonymous shopper with one product in the cart, and records every <code>&lt;script src&gt;</code>, inline script, <code>on*=</code> handler and security header. New, changed and removed items raise events. Run it now with <code>bin/magento security:csp:inventory --scan</code>.]]></comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1">
+                    <label>Enable scan</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="paths" translate="label comment" type="textarea" sortOrder="20" showInDefault="1">
+                    <label>Paths to scan</label>
+                    <comment><![CDATA[One per line, relative to the base URL. Hyvä Checkout serves its page at <code>checkout/</code> as well.]]></comment>
+                </field>
+                <field id="product_sku" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>Product SKU for the cart</label>
+                    <comment>Empty picks the first enabled, visible, in-stock simple product.</comment>
+                </field>
+                <field id="trusted_hosts" translate="label comment" type="textarea" sortOrder="40" showInDefault="1">
+                    <label>Trusted script hosts</label>
+                    <comment><![CDATA[One per line. A new script from a host that is neither a store host, in this list, nor in the page's own CSP <code>script-src</code> is CRITICAL on a payment route.]]></comment>
+                </field>
+                <field id="timeout" translate="label" type="text" sortOrder="50" showInDefault="1">
+                    <label>Request timeout (seconds)</label>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="schedule" translate="label comment" type="text" sortOrder="60" showInDefault="1">
+                    <label>Schedule (cron expression)</label>
+                    <comment>PCI DSS 11.6.1 asks for at least weekly. Default Mondays 04:23. Daily shortens detection time.</comment>
+                </field>
+            </group>
+
+            <group id="guard" translate="label" sortOrder="40" showInDefault="1">
+                <label>Guard Rails</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Alert when the checkout CSP is weakened</label>
+                    <comment><![CDATA[HIGH <code>csp.mode.weakened</code> when checkout <code>report_only</code> or inline scripts are switched on, for Luma and Hyvä checkout. Saves through the config model alert at once; <code>core_config_data</code> is also read every 15 minutes, for changes made with SQL.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

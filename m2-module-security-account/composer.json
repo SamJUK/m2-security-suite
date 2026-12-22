@@ -1,0 +1,43 @@
+{
+    "name": "samjuk/m2-module-security-account",
+    "description": "Authentication abuse detection for Magento 2: admin and customer login capture on web, REST and GraphQL, brute force, credential stuffing, reset and registration velocity, admin IP allowlist and an opt-in breached password check",
+    "type": "magento2-module",
+    "license": "OSL-3.0",
+    "authors": [
+        {
+            "name": "Sam James",
+            "email": "sam@samjuk.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2 || ^8.3 || ^8.4",
+        "magento/framework": "^103.0.7",
+        "magento/module-backend": "^102.0.7",
+        "magento/module-config": "^101.2.7",
+        "magento/module-customer": "^103.0.7",
+        "magento/module-integration": "^100.4.7",
+        "magento/module-security": "^100.4.7",
+        "magento/module-user": "^101.2.7",
+        "samjuk/m2-module-security-base": "^0.0.2"
+    },
+    "suggest": {
+        "magento/module-customer-graph-ql": "Counts GraphQL password reset requests when installed"
+    },
+    "replace": {
+        "samjuk/m2-module-security-login": "*",
+        "samjuk/m2-module-security-customer-account": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "SamJUK\\SecurityAccount\\": ""
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-master": "0.0.x-dev"
+        }
+    }
+}

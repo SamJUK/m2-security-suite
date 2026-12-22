@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <samjuk_security_ratelimit>
+            <general>
+                <enabled>0</enabled>
+                <mode>log</mode>
+                <block_areas>frontend</block_areas>
+            </general>
+            <costs>
+                <default_cost>1</default_cost>
+                <cost_map>catalogsearch/result=5
+catalogsearch/advanced/result=5
+search/ajax/suggest=2
+checkout/cart/add=4
+checkout/cart/couponpost=4
+checkout/cart/estimatepost=4
+customer/account/loginpost=6
+customer/account/createpost=8
+customer/account/forgotpasswordpost=8
+customer/section/load=0.25
+contact/index/post=5
+newsletter/subscriber/new=5
+sales/guest/view=6
+review/product/post=4
+wishlist/index/add=2
+catalog/product_compare/add=2
+rest/v1/guest-carts=2
+rest/v1/integration/customer/token=8
+graphql=3</cost_map>
+            </costs>
+            <honeypot>
+                <enabled>1</enabled>
+                <slug/>
+                <block_ttl>3600</block_ttl>
+            </honeypot>
+            <backend>
+                <server/>
+                <port/>
+                <database/>
+            </backend>
+        </samjuk_security_ratelimit>
+    </default>
+</config>

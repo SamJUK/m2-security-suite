@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="samjuk_security_fraud_attempt" resource="default" engine="innodb"
+           comment="Order placement attempts, recorded before payment authorisation">
+        <column xsi:type="bigint" name="attempt_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="int" name="quote_id" unsigned="true" nullable="true"/>
+        <column xsi:type="varchar" name="masked_id" length="32" nullable="true"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true"/>
+        <column xsi:type="smallint" name="is_guest" unsigned="true" nullable="false" default="1"/>
+        <column xsi:type="varchar" name="email_hash" length="64" nullable="true"
+                comment="HMAC of the normalised email"/>
+        <column xsi:type="varchar" name="email_domain" length="255" nullable="true"/>
+        <column xsi:type="varchar" name="ip" length="45" nullable="false"/>
+        <column xsi:type="varchar" name="ip_prefix" length="49" nullable="false" comment="/24 or /48"/>
+        <column xsi:type="varchar" name="user_agent_hash" length="64" nullable="true"/>
+        <column xsi:type="varchar" name="payment_method" length="64" nullable="true"/>
+        <column xsi:type="decimal" name="grand_total" scale="4" precision="20" unsigned="false" nullable="true"/>
+        <column xsi:type="varchar" name="currency" length="3" nullable="true"/>
+        <column xsi:type="varchar" name="outcome" length="9" nullable="false" default="attempted"
+                comment="attempted, failed, placed or blocked"/>
+        <column xsi:type="varchar" name="failure_class" length="200" nullable="true"/>
+        <column xsi:type="varchar" name="order_increment_id" length="50" nullable="true"/>
+        <column xsi:type="varchar" name="channel" length="8" nullable="false"
+                comment="web, rest, soap, graphql, admin or cli"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="attempt_id"/>
+        </constraint>
+        <index referenceId="SAMJUK_SECURITY_FRAUD_ATTEMPT_IP_CREATED_AT" indexType="btree">
+            <column name="ip"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="SAMJUK_SECURITY_FRAUD_ATTEMPT_EMAIL_HASH_CREATED_AT" indexType="btree">
+            <column name="email_hash"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="SAMJUK_SECURITY_FRAUD_ATTEMPT_QUOTE_ID_CREATED_AT" indexType="btree">
+            <column name="quote_id"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="SAMJUK_SECURITY_FRAUD_ATTEMPT_OUTCOME_CREATED_AT" indexType="btree">
+            <column name="outcome"/>
+            <column name="created_at"/>
+        </index>
+    </table>
+    <table name="samjuk_security_fraud_signature" resource="default" engine="innodb"
+           comment="Manual checkout signatures, stored only as HMACs">
+        <column xsi:type="int" name="signature_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="type" length="24" nullable="false"
+                comment="email_domain, address_hash, phone_hash or name_address_hash"/>
+        <column xsi:type="varchar" name="value_hmac" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="note" length="255" nullable="true"/>
+        <column xsi:type="timestamp" name="expires_at" on_update="false" nullable="true"/>
+        <column xsi:type="smallint" name="is_active" unsigned="true" nullable="false" default="1"/>
+        <column xsi:type="varchar" name="created_by" length="40" nullable="true"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="signature_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SAMJUK_SECURITY_FRAUD_SIGNATURE_VALUE_HMAC">
+            <column name="value_hmac"/>
+        </constraint>
+    </table>
+</schema>

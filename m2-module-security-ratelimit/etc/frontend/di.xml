@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Runs after routing and before CSRF and HTTP method validation, so the cost map sees the
+         real module/controller/action whatever the URL case or rewrite. -->
+    <type name="Magento\Framework\App\Request\CompositeValidator">
+        <plugin name="samjuk_security_ratelimit" type="SamJUK\SecurityRatelimit\Plugin\RequestValidatorPlugin" sortOrder="5"/>
+    </type>
+    <type name="Magento\Framework\App\RouterList">
+        <arguments>
+            <argument name="routerList" xsi:type="array">
+                <item name="samjuk_security_ratelimit_honeypot" xsi:type="array">
+                    <item name="class" xsi:type="string">SamJUK\SecurityRatelimit\Router\Honeypot</item>
+                    <item name="disable" xsi:type="boolean">false</item>
+                    <item name="sortOrder" xsi:type="string">15</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+</config>

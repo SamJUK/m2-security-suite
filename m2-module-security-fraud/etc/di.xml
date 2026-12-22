@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Quote\Model\QuoteManagement">
+        <plugin name="samjuk_security_fraud_place_order" type="SamJUK\SecurityFraud\Plugin\PlaceOrder" sortOrder="10"/>
+    </type>
+    <type name="Magento\Quote\Api\PaymentMethodManagementInterface">
+        <plugin name="samjuk_security_fraud_payment_save" type="SamJUK\SecurityFraud\Plugin\PaymentMethodSave" sortOrder="100"/>
+    </type>
+    <type name="Magento\Quote\Api\CouponManagementInterface">
+        <plugin name="samjuk_security_fraud_coupon" type="SamJUK\SecurityFraud\Plugin\CouponApi" sortOrder="100"/>
+    </type>
+
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="samjuk_security_fraud_signature_listing_data_source" xsi:type="string">SamJUK\SecurityFraud\Model\ResourceModel\Signature\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="SamJUK\SecurityFraud\Model\ResourceModel\Signature\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">samjuk_security_fraud_signature</argument>
+            <argument name="identifierName" xsi:type="string">signature_id</argument>
+        </arguments>
+    </virtualType>
+
+    <type name="SamJUK\SecurityBase\Console\Command\ConfigEffectiveCommand">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="fraud" xsi:type="object">SamJUK\SecurityFraud\Model\Config</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

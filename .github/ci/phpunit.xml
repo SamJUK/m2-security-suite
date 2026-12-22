@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="bootstrap.php"
+         colors="true"
+         cacheDirectory="/tmp/m2-suite-security-phpunit">
+    <source>
+        <include>
+            <directory suffix=".php">../../m2-module-security-*</directory>
+        </include>
+        <exclude>
+            <directory>../../m2-module-security-*/Test</directory>
+        </exclude>
+    </source>
+    <testsuites>
+        <testsuite name="unit">
+            <directory>../../m2-module-security-base/Test/Unit</directory>
+            <directory>../../m2-module-security-webapi/Test/Unit</directory>
+            <directory>../../m2-module-security-audit/Test/Unit</directory>
+            <directory>../../m2-module-security-integrity/Test/Unit</directory>
+            <directory>../../m2-module-security-account/Test/Unit</directory>
+            <directory>../../m2-module-security-fraud/Test/Unit</directory>
+            <directory>../../m2-module-security-csp/Test/Unit</directory>
+            <directory>../../m2-module-security-ratelimit/Test/Unit</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

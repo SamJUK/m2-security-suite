@@ -1,0 +1,136 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/**
+ * @var \SamJUK\SecurityBase\Block\Adminhtml\Dashboard $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+$recentBySeverity = $block->getRecentEventsBySeverity();
+$eventsByModule = $block->getEventsByModule();
+$criticalEvents = $block->getRecentCriticalEvents();
+$initConfig = sprintf(
+    '{"#samjuk-security-dashboard": {"SamJUK_SecurityBase/js/dashboard-charts": %s}}',
+    $block->getChartDataJson()
+);
+?>
+<div class="samjuk-security-report" id="samjuk-security-dashboard">
+    <div class="security-heading">
+        <h2><?= $escaper->escapeHtml(__('Events in the last 24 hours')) ?></h2>
+        <a href="<?= $escaper->escapeUrl($block->getEventsUrl()) ?>"><?= $escaper->escapeHtml(__('View all events')) ?></a>
+    </div>
+    <div class="security-metrics">
+        <?php foreach ($recentBySeverity as $severity => $count): ?>
+            <div class="samjuk-security-text--<?= $escaper->escapeHtmlAttr(strtolower((string) $severity)) ?>">
+                <?= $escaper->escapeHtml(ucfirst(strtolower((string) $severity))) ?>
+                <strong><?= (int) $count ?></strong>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <div class="security-columns">
+        <section>
+            <h2><?= $escaper->escapeHtml(__('Recent critical events')) ?></h2>
+            <?php if (empty($criticalEvents)): ?>
+                <p class="security-empty"><?= $escaper->escapeHtml(__('No critical events.')) ?></p>
+            <?php else: ?>
+                <ul class="event-list">
+                    <?php foreach ($criticalEvents as $event): ?>
+                        <li>
+                            <a href="<?= $escaper->escapeUrl($block->getEventUrl((int) $event['event_id'])) ?>">
+                                <strong><?= $escaper->escapeHtml($event['event_type']) ?></strong>
+                            </a>
+                            <br>
+                            <?= $escaper->escapeHtml($event['message']) ?>
+                            <br>
+                            <span class="event-time"><?= $escaper->escapeHtml($event['created_at']) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </section>
+        <section>
+            <h2><?= $escaper->escapeHtml(__('Blocklist')) ?></h2>
+            <div class="security-heading">
+                <span><?= $escaper->escapeHtml(__('Active entries (%1)', $block->getActiveBlocklistCount())) ?></span>
+                <a href="<?= $escaper->escapeUrl($block->getBlocklistUrl()) ?>"><?= $escaper->escapeHtml(__('Manage blocklist')) ?></a>
+            </div>
+        </section>
+    </div>
+    <div class="security-columns">
+        <section>
+            <h2><?= $escaper->escapeHtml(__('Daily events by severity · 14 days')) ?></h2>
+            <?php $trend = $block->getEventsTrend(); ?>
+            <?php if (array_sum(array_map('array_sum', $trend))): ?>
+                <div class="chart"><canvas aria-hidden="true" data-chart="trend"></canvas></div>
+                <details>
+                    <summary><?= $escaper->escapeHtml(__('Daily totals (UTC)')) ?></summary>
+                    <div class="security-scroll" tabindex="0">
+                        <table class="admin__table-secondary">
+                            <thead><tr>
+                                <th><?= $escaper->escapeHtml(__('Date')) ?></th>
+                                <?php foreach (array_keys(reset($trend)) as $label): ?>
+                                    <th><?= $escaper->escapeHtml($label) ?></th>
+                                <?php endforeach; ?>
+                            </tr></thead>
+                            <tbody>
+                            <?php foreach ($trend as $day => $counts): ?>
+                                <tr>
+                                    <th scope="row"><?= $escaper->escapeHtml($day) ?></th>
+                                    <?php foreach ($counts as $count): ?>
+                                        <td><?= (int) $count ?></td>
+                                    <?php endforeach; ?>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            <?php else: ?>
+                <p class="security-empty"><?= $escaper->escapeHtml(__('No events in the last 14 days.')) ?></p>
+            <?php endif; ?>
+        </section>
+        <section>
+            <h2><?= $escaper->escapeHtml(__('Hourly activity · 24 hours')) ?></h2>
+            <?php if (array_sum($recentBySeverity)): ?>
+                <div class="chart"><canvas aria-hidden="true" data-chart="hourly"></canvas></div>
+                <details>
+                    <summary><?= $escaper->escapeHtml(__('Hourly totals (UTC)')) ?></summary>
+                    <table class="admin__table-secondary">
+                        <tbody>
+                        <?php foreach ($block->getHourlyDistribution() as $hour => $count): ?>
+                            <tr><th scope="row"><?= $escaper->escapeHtml(sprintf('%02d:00', $hour)) ?></th>
+                                <td><?= (int) $count ?></td></tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </details>
+            <?php else: ?>
+                <p class="security-empty"><?= $escaper->escapeHtml(__('No events in the last 24 hours.')) ?></p>
+            <?php endif; ?>
+        </section>
+    </div>
+    <h2><?= $escaper->escapeHtml(__('Events in the last 7 days (%1)', $block->getWeeklyEventsCount())) ?></h2>
+    <div class="security-columns">
+        <?php foreach ([[__('Top event types'), $block->getTopEventTypes()], [__('Module'), $eventsByModule]] as [$title, $counts]): ?>
+            <section>
+                <table class="data-grid">
+                    <thead><tr>
+                        <th class="data-grid-th"><?= $escaper->escapeHtml($title) ?></th>
+                        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Events')) ?></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php if (!$counts): ?>
+                        <tr><td colspan="2"><?= $escaper->escapeHtml(__('No events recorded.')) ?></td></tr>
+                    <?php endif; ?>
+                    <?php foreach ($counts as $label => $count): ?>
+                        <tr><td><?= $escaper->escapeHtml((string) $label) ?></td><td><?= (int) $count ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </section>
+        <?php endforeach; ?>
+    </div>
+</div>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', ['type' => 'text/x-magento-init'], $initConfig, false) ?>

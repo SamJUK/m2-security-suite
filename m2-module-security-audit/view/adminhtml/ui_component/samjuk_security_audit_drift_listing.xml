@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">samjuk_security_audit_drift_listing.samjuk_security_audit_drift_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <spinner>samjuk_security_audit_drift_columns</spinner>
+        <deps>
+            <dep>samjuk_security_audit_drift_listing.samjuk_security_audit_drift_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="samjuk_security_audit_drift_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">drift_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>SamJUK_SecurityAudit::view</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider"
+                      name="samjuk_security_audit_drift_listing_data_source">
+            <settings>
+                <requestFieldName>drift_id</requestFieldName>
+                <primaryFieldName>drift_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters"/>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="samjuk_security_audit_drift_columns">
+        <column name="drift_id">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">ID</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+        <column name="detected_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date">
+            <settings>
+                <filter>dateRange</filter>
+                <label translate="true">Detected</label>
+                <dataType>date</dataType>
+            </settings>
+        </column>
+        <column name="status" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <filter>select</filter>
+                <label translate="true">Status</label>
+                <dataType>select</dataType>
+                <options class="SamJUK\SecurityAudit\Ui\Component\Listing\Column\StatusOptions"/>
+            </settings>
+        </column>
+        <column name="entity_type">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Type</label>
+            </settings>
+        </column>
+        <column name="entity_id">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Entity</label>
+            </settings>
+        </column>
+        <column name="kind">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Kind</label>
+            </settings>
+        </column>
+        <column name="diff" class="SamJUK\SecurityAudit\Ui\Component\Listing\Column\DiffPreview">
+            <settings>
+                <label translate="true">Changed fields</label>
+                <sortable>false</sortable>
+            </settings>
+        </column>
+        <column name="acknowledged_by">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Acknowledged by</label>
+            </settings>
+        </column>
+        <actionsColumn name="actions" class="SamJUK\SecurityAudit\Ui\Component\Listing\Column\DriftActions">
+            <settings>
+                <indexField>drift_id</indexField>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

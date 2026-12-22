@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="SamJUK_SecurityWebapi::integration_ips"
+             title="Integration IP Allowlist"
+             translate="title"
+             module="SamJUK_SecurityWebapi"
+             sortOrder="50"
+             parent="SamJUK_SecurityBase::security_menu"
+             action="security_webapi/integrationip/index"
+             resource="SamJUK_SecurityWebapi::integration_ips"/>
+    </menu>
+</config>

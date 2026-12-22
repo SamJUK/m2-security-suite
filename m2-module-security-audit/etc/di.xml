@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="SamJUK\SecurityAudit\Service\Registry">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="admin_user" xsi:type="object">SamJUK\SecurityAudit\Provider\AdminUserProvider</item>
+                <item name="acl_role" xsi:type="object">SamJUK\SecurityAudit\Provider\AclRoleProvider</item>
+                <item name="integration" xsi:type="object">SamJUK\SecurityAudit\Provider\IntegrationProvider</item>
+                <item name="oauth_token" xsi:type="object">SamJUK\SecurityAudit\Provider\OauthTokenProvider</item>
+                <item name="config" xsi:type="object">SamJUK\SecurityAudit\Provider\ConfigProvider</item>
+                <item name="tfa_user_config" xsi:type="object">SamJUK\SecurityAudit\Provider\TfaUserConfigProvider</item>
+                <item name="cms_block" xsi:type="object">SamJUK\SecurityAudit\Provider\CmsBlockProvider</item>
+                <item name="cms_page" xsi:type="object">SamJUK\SecurityAudit\Provider\CmsPageProvider</item>
+                <item name="layout_update" xsi:type="object">SamJUK\SecurityAudit\Provider\LayoutUpdateProvider</item>
+                <item name="widget_instance" xsi:type="object">SamJUK\SecurityAudit\Provider\WidgetInstanceProvider</item>
+                <item name="email_template" xsi:type="object">SamJUK\SecurityAudit\Provider\EmailTemplateProvider</item>
+                <item name="cron_jobs" xsi:type="object">SamJUK\SecurityAudit\Provider\CronJobsProvider</item>
+                <item name="cron_schedule_unknown" xsi:type="object">SamJUK\SecurityAudit\Provider\CronScheduleUnknownProvider</item>
+                <item name="module_state" xsi:type="object">SamJUK\SecurityAudit\Provider\ModuleStateProvider</item>
+            </argument>
+            <!-- Types not listed use samjuk_security_audit/drift/default_severity. -->
+            <argument name="severities" xsi:type="array">
+                <item name="admin_user" xsi:type="const">SamJUK\SecurityBase\Model\Severity::CRITICAL</item>
+                <item name="acl_role" xsi:type="const">SamJUK\SecurityBase\Model\Severity::CRITICAL</item>
+                <item name="integration" xsi:type="const">SamJUK\SecurityBase\Model\Severity::CRITICAL</item>
+                <item name="oauth_token" xsi:type="const">SamJUK\SecurityBase\Model\Severity::CRITICAL</item>
+                <item name="tfa_user_config" xsi:type="const">SamJUK\SecurityBase\Model\Severity::CRITICAL</item>
+                <item name="config" xsi:type="const">SamJUK\SecurityBase\Model\Severity::HIGH</item>
+                <item name="cms_block" xsi:type="const">SamJUK\SecurityBase\Model\Severity::HIGH</item>
+                <item name="cms_page" xsi:type="const">SamJUK\SecurityBase\Model\Severity::HIGH</item>
+                <item name="layout_update" xsi:type="const">SamJUK\SecurityBase\Model\Severity::HIGH</item>
+                <item name="widget_instance" xsi:type="const">SamJUK\SecurityBase\Model\Severity::HIGH</item>
+                <item name="email_template" xsi:type="const">SamJUK\SecurityBase\Model\Severity::HIGH</item>
+                <item name="cron_jobs" xsi:type="const">SamJUK\SecurityBase\Model\Severity::CRITICAL</item>
+                <item name="cron_schedule_unknown" xsi:type="const">SamJUK\SecurityBase\Model\Severity::CRITICAL</item>
+                <item name="module_state" xsi:type="const">SamJUK\SecurityBase\Model\Severity::CRITICAL</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="SamJUK\SecurityAudit\Provider\ConfigProvider">
+        <arguments>
+            <argument name="patterns" xsi:type="array">
+                <item name="design_head" xsi:type="string">design/head/%</item>
+                <item name="design_footer" xsi:type="string">design/footer/%</item>
+                <item name="design_theme" xsi:type="string">design/theme/theme_id</item>
+                <item name="web_secure_base" xsi:type="string">web/secure/base_%</item>
+                <item name="web_unsecure_base" xsi:type="string">web/unsecure/base_%</item>
+                <item name="payment" xsi:type="string">payment/%</item>
+                <item name="smtp" xsi:type="string">system/smtp/%</item>
+                <item name="trans_email" xsi:type="string">trans_email/%</item>
+                <item name="sales_email_copy_to" xsi:type="string">sales_email/%/copy_to</item>
+                <item name="sales_email_copy_method" xsi:type="string">sales_email/%/copy_method</item>
+                <item name="contact_recipient" xsi:type="string">contact/email/recipient_email</item>
+                <item name="admin_url" xsi:type="string">admin/url/%</item>
+                <item name="admin_security" xsi:type="string">admin/security/%</item>
+                <item name="admin_captcha" xsi:type="string">admin/captcha/%</item>
+                <item name="customer_password" xsi:type="string">customer/password/%</item>
+                <item name="customer_captcha" xsi:type="string">customer/captcha/%</item>
+                <item name="recaptcha_frontend" xsi:type="string">recaptcha_frontend/%</item>
+                <item name="recaptcha_backend" xsi:type="string">recaptcha_backend/%</item>
+                <item name="csp" xsi:type="string">csp/%</item>
+                <item name="crontab" xsi:type="string">crontab/%</item>
+                <item name="general_file" xsi:type="string">general/file/%</item>
+                <item name="media_storage" xsi:type="string">system/media_storage_configuration/%</item>
+                <item name="google_gtag" xsi:type="string">google/gtag/%</item>
+                <item name="google_analytics" xsi:type="string">google/analytics/%</item>
+                <item name="twofactorauth" xsi:type="string">twofactorauth/%</item>
+                <item name="oauth" xsi:type="string">oauth/%</item>
+                <item name="webapi" xsi:type="string">webapi/%</item>
+                <item name="backpressure" xsi:type="string">sales/backpressure/%</item>
+                <item name="dev" xsi:type="string">dev/%</item>
+                <item name="security_suite" xsi:type="string">samjuk_security%</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="SamJUK\SecurityAudit\Service\ActorResolver">
+        <arguments>
+            <argument name="authSession" xsi:type="object">Magento\Backend\Model\Auth\Session\Proxy</argument>
+            <argument name="userContext" xsi:type="object">Magento\Authorization\Model\CompositeUserContext\Proxy</argument>
+        </arguments>
+    </type>
+
+    <!-- Hooks for writes that have no usable model event. -->
+    <type name="Magento\User\Model\ResourceModel\User">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\UserResource"/>
+    </type>
+    <type name="Magento\Authorization\Model\ResourceModel\Rules">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\RulesResource"/>
+    </type>
+    <type name="Magento\Integration\Model\ResourceModel\Integration">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\EntityResource"/>
+    </type>
+    <type name="Magento\Integration\Model\ResourceModel\Oauth\Consumer">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\EntityResource"/>
+    </type>
+    <type name="Magento\Integration\Model\ResourceModel\Oauth\Token">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\EntityResource"/>
+    </type>
+    <type name="Magento\TwoFactorAuth\Model\ResourceModel\UserConfig">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\EntityResource"/>
+    </type>
+    <type name="Magento\Email\Model\ResourceModel\Template">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\EntityResource"/>
+    </type>
+    <type name="Magento\Widget\Model\ResourceModel\Layout\Update">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\EntityResource"/>
+    </type>
+    <type name="Magento\Widget\Model\ResourceModel\Layout\Link">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\EntityResource"/>
+    </type>
+    <type name="Magento\Config\Model\ResourceModel\Config">
+        <plugin name="samjuk_security_audit" type="SamJUK\SecurityAudit\Plugin\ConfigResource"/>
+    </type>
+
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="samjuk_security_audit_drift_listing_data_source" xsi:type="string">SamJUK\SecurityAudit\Model\ResourceModel\Drift\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="SamJUK\SecurityAudit\Model\ResourceModel\Drift\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">samjuk_security_audit_drift</argument>
+            <argument name="identifierName" xsi:type="string">drift_id</argument>
+        </arguments>
+    </virtualType>
+
+    <type name="SamJUK\SecurityAudit\Console\Command\BaselineCommand">
+        <arguments>
+            <argument name="auditor" xsi:type="object">SamJUK\SecurityAudit\Service\Auditor\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="SamJUK\SecurityAudit\Console\Command\ScanCommand">
+        <arguments>
+            <argument name="auditor" xsi:type="object">SamJUK\SecurityAudit\Service\Auditor\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="samjuk_security_audit_baseline" xsi:type="object">SamJUK\SecurityAudit\Console\Command\BaselineCommand</item>
+                <item name="samjuk_security_audit_scan" xsi:type="object">SamJUK\SecurityAudit\Console\Command\ScanCommand</item>
+                <item name="samjuk_security_audit_drift" xsi:type="object">SamJUK\SecurityAudit\Console\Command\DriftCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

@@ -1,0 +1,42 @@
+{
+    "name": "samjuk/m2-suite-security-ci",
+    "description": "Installs the suite and the Magento packages it needs, so unit tests run without a Magento install",
+    "license": "OSL-3.0",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../..",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "samjuk/m2-security-suite": "0.0.2"
+                }
+            }
+        },
+        {
+            "type": "composer",
+            "url": "https://mirror.mage-os.org/",
+            "only": [
+                "magento/*"
+            ]
+        }
+    ],
+    "require": {
+        "samjuk/m2-security-suite": "0.0.2",
+        "magento/module-customer-graph-ql": "^100.4.7",
+        "magento/module-two-factor-auth": "^1.1",
+        "phpunit/phpunit": "^10.5",
+        "magento/magento-coding-standard": "^38.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "magento/composer-dependency-version-audit-plugin": false,
+            "magento/magento-composer-installer": false
+        },
+        "audit": {
+            "abandoned": "ignore"
+        },
+        "sort-packages": true
+    }
+}

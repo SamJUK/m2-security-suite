@@ -1,0 +1,119 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/** @var \SamJUK\SecurityBase\Block\Adminhtml\Operations $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->report();
+$modes = array_count_values(array_column($data['modules'], 'mode'));
+$active = count($data['modules']) - ($modes['inactive'] ?? 0);
+$enforcing = ($modes['block'] ?? 0) + ($modes['hold'] ?? 0) + ($modes['quarantine'] ?? 0);
+$open = array_column($data['findings'], 'open');
+$failed = array_sum(array_column($data['alerts'], 'failed'));
+$issues = count(array_intersect(array_column($data['scans'], 'status'), ['incomplete', 'failed']));
+$labels = ['Csp' => 'CSP', 'Ratelimit' => __('Rate limiting'), 'Webapi' => __('Web API')];
+$jobs = [
+    'modules' => __('Module state'),
+    'scorecard' => __('Hardening scorecard'), 'account' => __('Account baseline'), 'fraud' => __('Fraud baseline'),
+    'audit' => __('Audit drift'), 'integrity' => __('Files and packages'), 'tripwire' => __('Tripwire'),
+    'pages' => __('Payment pages'), 'guard' => __('CSP mode guard'), 'robots' => __('Honeypot robots.txt'),
+];
+?>
+<section class="samjuk-security-report security-operations">
+    <div class="security-heading">
+        <h2><?= $escaper->escapeHtml(__('Operational health')) ?></h2>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('samjuk_security/setup/index')) ?>">
+            <?= $escaper->escapeHtml(__('Getting Started')) ?>
+        </a>
+    </div>
+    <?php if (!$data['monitoring_enabled']): ?>
+        <p class="message message-warning"><?= $escaper->escapeHtml(__('Security Base monitoring is off. The modes below show configured settings.')) ?></p>
+    <?php endif ?>
+    <?php if ($data['missing_tables']): ?>
+        <p class="message message-warning"><?= $escaper->escapeHtml(__('Missing suite tables · %1. Check setup:db:status.', $data['missing_tables'])) ?></p>
+    <?php endif ?>
+    <div class="suite-summary">
+        <div>
+            <strong><?= $escaper->escapeHtml(__('Magento modules · %1', $active)) ?></strong>
+            <?= $escaper->escapeHtml(__('%1 monitoring · %2 enforcing · %3 off', $modes['log'] ?? 0, $enforcing, $modes['off'] ?? 0)) ?>
+        </div>
+        <div>
+            <strong><?= $escaper->escapeHtml($data['cron']['current'] ? __('Cron current') : __('Check cron')) ?></strong>
+            <?= $escaper->escapeHtml($issues ? __('%1 scans need review', $issues) : __('Heartbeat and dispatch')) ?>
+        </div>
+        <div>
+            <strong><?= $escaper->escapeHtml(__('Open drift')) ?></strong>
+            <?php if (!$open): ?><?= $escaper->escapeHtml(__('No drift modules')) ?><?php endif ?>
+            <?php foreach ($data['findings'] as $module => $row): ?>
+                <?php if ($block->can('SamJUK_Security' . $module . '::view')): ?>
+                    <a href="<?= $escaper->escapeUrl($block->getUrl('samjuk_security/' . strtolower($module) . '_drift/index')) ?>">
+                        <?= $escaper->escapeHtml(__('%1 (%2)', $module, $row['open'] ?? __('Unknown'))) ?>
+                    </a>
+                <?php else: ?>
+                    <?= $escaper->escapeHtml(__('%1 (%2)', $module, $row['open'] ?? __('Unknown'))) ?>
+                <?php endif ?>
+            <?php endforeach ?>
+        </div>
+        <div>
+            <?php if ($data['alerts']['email']['pending'] === null): ?>
+                <strong><?= $escaper->escapeHtml(__('Alert queue unavailable')) ?></strong>
+            <?php else: ?>
+                <strong><?= $escaper->escapeHtml(__('Alert channels ready · %1', count(array_keys(array_column($data['alerts'], 'status'), 'ready')))) ?></strong>
+                <?= $escaper->escapeHtml(__('%1 failed in queue · %2 pending', $failed, array_sum(array_column($data['alerts'], 'pending')))) ?>
+            <?php endif ?>
+        </div>
+    </div>
+    <details>
+        <summary><?= $escaper->escapeHtml(__('Module settings, scheduled scans and alert delivery')) ?></summary>
+        <div class="security-columns">
+            <section>
+                <h2><?= $escaper->escapeHtml(__('Configured modes')) ?></h2>
+                <p><?= $escaper->escapeHtml(__('Default scope. A single enforcing rule counts as enforcement. Base shows the blocklist mode.')) ?></p>
+                <?php foreach ($data['modules'] as $name => $module): ?>
+                    <div class="suite-line">
+                        <?php if ($module['mode'] !== 'inactive' && $block->can('SamJUK_SecurityBase::config')): ?>
+                            <a href="<?= $escaper->escapeUrl($block->settings($name)) ?>"><?= $escaper->escapeHtml($labels[$name] ?? $name) ?></a>
+                        <?php else: ?>
+                            <?= $escaper->escapeHtml($labels[$name] ?? $name) ?>
+                        <?php endif ?>
+                        <span><?= $escaper->escapeHtml($block->mode($module['mode'])) ?></span>
+                    </div>
+                <?php endforeach ?>
+                <h2><?= $escaper->escapeHtml(__('Alert queue')) ?></h2>
+                <?php foreach ($data['alerts'] as $name => $row): ?>
+                    <div class="suite-line">
+                        <strong><?= $escaper->escapeHtml(ucfirst($name)) ?></strong>
+                        <span>
+                            <?php if ($row['pending'] === null): ?>
+                                <?= $escaper->escapeHtml(ucfirst($row['status'])) ?>
+                            <?php else: ?>
+                                <?= $escaper->escapeHtml(__('%1 · %2 pending · %3 failed in queue', ucfirst($row['status']), $row['pending'], $row['failed'])) ?>
+                                <small><?= $escaper->escapeHtml(__('Last sent (UTC) %1', $row['last_sent'] ?? __('None recorded'))) ?></small>
+                            <?php endif ?>
+                        </span>
+                    </div>
+                <?php endforeach ?>
+            </section>
+            <section>
+                <h2><?= $escaper->escapeHtml(__('Last successful run (UTC)')) ?></h2>
+                <p><?= $escaper->escapeHtml(__('Scan history starts with the first scheduled run after installation or upgrade.')) ?></p>
+                <?php foreach (['heartbeat' => __('Heartbeat'), 'dispatch' => __('Alert dispatch')] as $key => $label): ?>
+                    <div class="suite-line">
+                        <?= $escaper->escapeHtml($label) ?>
+                        <span><?= $escaper->escapeHtml($data['cron'][$key] ?? __('None recorded')) ?></span>
+                    </div>
+                <?php endforeach ?>
+                <?php foreach ($data['scans'] as $key => $job): ?>
+                    <div class="suite-line">
+                        <?= $escaper->escapeHtml($jobs[$key]) ?>
+                        <span>
+                            <?= $escaper->escapeHtml(ucfirst($job['status'])) ?>
+                            <small><?= $escaper->escapeHtml($job['last_success'] ?? __('None recorded')) ?></small>
+                        </span>
+                    </div>
+                <?php endforeach ?>
+            </section>
+        </div>
+    </details>
+</section>

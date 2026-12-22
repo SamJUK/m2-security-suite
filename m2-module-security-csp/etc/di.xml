@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="samjuk_security_csp_inventory" xsi:type="object">SamJUK\SecurityCsp\Console\Command\InventoryCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="SamJUK\SecurityCsp\Console\Command\InventoryCommand">
+        <arguments>
+            <argument name="scanner" xsi:type="object">SamJUK\SecurityCsp\Service\PageScanner\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="SamJUK\SecurityCsp\Observer\CspModeWeakened">
+        <arguments>
+            <argument name="adminSession" xsi:type="object">Magento\Backend\Model\Auth\Session\Proxy</argument>
+        </arguments>
+    </type>
+
+    <type name="SamJUK\SecurityBase\Console\Command\ConfigEffectiveCommand">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="csp" xsi:type="object">SamJUK\SecurityCsp\Model\Config</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

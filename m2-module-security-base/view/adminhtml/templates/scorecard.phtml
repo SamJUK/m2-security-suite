@@ -1,0 +1,84 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/**
+ * @var \SamJUK\SecurityBase\Block\Adminhtml\Scorecard $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use SamJUK\SecurityBase\Service\Scorecard\HardeningAuditor;
+
+$results = $block->getResults();
+$statusLabels = [
+    HardeningAuditor::STATUS_PASS => __('Pass'),
+    HardeningAuditor::STATUS_FAIL => __('Fail'),
+    HardeningAuditor::STATUS_WARNING => __('Warning'),
+    HardeningAuditor::STATUS_SKIPPED => __('Skipped'),
+];
+$priority = ['fail' => 0, 'warning' => 1, 'skipped' => 2, 'pass' => 3];
+usort($results, static fn ($a, $b) => $priority[$a['status']] <=> $priority[$b['status']]);
+?>
+<div class="samjuk-security-report security-scorecard">
+    <div class="security-metrics">
+        <div class="<?= $escaper->escapeHtmlAttr($block->getScoreClass()) ?>">
+            <?= $escaper->escapeHtml(__('Hardening score')) ?>
+            <strong><?= (int) $block->getScore() ?><small> / 100</small></strong>
+        </div>
+        <?php foreach ($statusLabels as $status => $label): ?>
+            <div class="check-<?= $escaper->escapeHtmlAttr($status) ?>">
+                <?= $escaper->escapeHtml($label) ?>
+                <strong><?= (int) $block->countByStatus($status) ?></strong>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <div>
+        <h2><?= $escaper->escapeHtml(__('Check results (%1)', count($results))) ?></h2>
+        <p><?= $escaper->escapeHtml(__('Acknowledging a finding records your review until the finding changes. The score stays the same.')) ?></p>
+        <table class="data-grid results-table">
+            <thead>
+            <tr>
+                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Severity')) ?></th>
+                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Check')) ?></th>
+                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Details')) ?></th>
+                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Review')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($results as $result): ?>
+                <?php $ack = $block->getAcknowledgement($result); ?>
+                <tr>
+                    <td class="check-<?= $escaper->escapeHtmlAttr($result['status']) ?>">
+                        <?= $escaper->escapeHtml($statusLabels[$result['status']] ?? $result['status']) ?>
+                    </td>
+                    <td>
+                        <span class="samjuk-security-severity samjuk-security-severity--<?= $escaper->escapeHtmlAttr($result['severity']) ?>">
+                            <?= $escaper->escapeHtml($result['severity']) ?>
+                        </span>
+                    </td>
+                    <td><strong><?= $escaper->escapeHtml($result['check']) ?></strong></td>
+                    <td>
+                        <?= $escaper->escapeHtml($result['message']) ?>
+                        <?php if ($result['recommendation'] !== ''): ?>
+                            <div class="recommendation-text"><?= $escaper->escapeHtml($result['recommendation']) ?></div>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <?php if ($ack !== null): ?>
+                            <?= $escaper->escapeHtml((string) __('%1 at %2', $ack['user'], $ack['at'])) ?>
+                        <?php elseif (in_array($result['status'], [HardeningAuditor::STATUS_FAIL, HardeningAuditor::STATUS_WARNING], true)): ?>
+                            <form method="post" action="<?= $escaper->escapeUrl($block->getAcknowledgeUrl()) ?>">
+                                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+                                <input type="hidden" name="check" value="<?= $escaper->escapeHtmlAttr($result['id']) ?>"/>
+                                <button type="submit" class="action-secondary"
+                                        aria-label="<?= $escaper->escapeHtmlAttr(__('Acknowledge %1', $result['check'])) ?>"><?= $escaper->escapeHtml(__('Acknowledge')) ?></button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

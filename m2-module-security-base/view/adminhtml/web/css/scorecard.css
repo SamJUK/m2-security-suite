@@ -1,0 +1,41 @@
+/* Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0. */
+/* SPDX-License-Identifier: OSL-3.0 */
+
+.security-scorecard .check-pass, .security-scorecard .score-good { color: #226b35; }
+.security-scorecard .check-fail, .security-scorecard .score-danger { color: #ad2217; }
+.security-scorecard .check-warning, .security-scorecard .score-warning { color: #815700; }
+.security-scorecard .check-skipped { color: #53636d; }
+.security-scorecard .results-table td:first-child { font-weight: 600; }
+.security-scorecard .results-table td:nth-child(3) { width: 19%; }
+.security-scorecard .recommendation-text { margin-top: .6rem; color: #514943; }
+@media (max-width: 960px) {
+    .security-scorecard .results-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .security-scorecard .results-table,
+    .security-scorecard .results-table tbody { display: block; }
+    .security-scorecard .results-table tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .8rem;
+        padding: 1.5rem 0;
+        border-top: 1px solid #ccc;
+    }
+    .security-scorecard .data-grid.results-table tbody tr td {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        width: auto;
+    }
+    .security-scorecard .results-table td:nth-child(n+3) { flex-basis: 100%; }
+    .security-scorecard .results-table td:empty { display: none; }
+}
+.security-scorecard td:not(:nth-child(4)) { overflow-wrap: normal; }
+.security-scorecard .results-table td:is(:first-child, :nth-child(2), :last-child) { white-space: nowrap; }
+.security-scorecard .results-table td:last-child { width: 15rem; white-space: normal; overflow-wrap: anywhere; }
+.security-scorecard .results-table button { white-space: nowrap; }

@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <samjuk_security_csp>
+            <general>
+                <payment_paths>checkout
+onepage
+hyva-checkout</payment_paths>
+                <skimmer_domains/>
+            </general>
+            <ingest>
+                <enabled>1</enabled>
+                <ignored_hosts/>
+                <new_origin_days>30</new_origin_days>
+                <alerts_per_hour>30</alerts_per_hour>
+                <retention_days>30</retention_days>
+            </ingest>
+            <page_scan>
+                <enabled>0</enabled>
+                <paths>checkout/cart/
+checkout/</paths>
+                <product_sku/>
+                <trusted_hosts/>
+                <timeout>10</timeout>
+                <schedule>23 4 * * 1</schedule>
+            </page_scan>
+            <guard>
+                <enabled>1</enabled>
+            </guard>
+        </samjuk_security_csp>
+    </default>
+</config>

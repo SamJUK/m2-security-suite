@@ -1,0 +1,49 @@
+{
+    "samjuk_security_fraud_attempt": {
+        "column": {
+            "attempt_id": true,
+            "quote_id": true,
+            "masked_id": true,
+            "customer_id": true,
+            "is_guest": true,
+            "email_hash": true,
+            "email_domain": true,
+            "ip": true,
+            "ip_prefix": true,
+            "user_agent_hash": true,
+            "payment_method": true,
+            "grand_total": true,
+            "currency": true,
+            "outcome": true,
+            "failure_class": true,
+            "order_increment_id": true,
+            "channel": true,
+            "created_at": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_FRAUD_ATTEMPT_IP_CREATED_AT": true,
+            "SAMJUK_SECURITY_FRAUD_ATTEMPT_EMAIL_HASH_CREATED_AT": true,
+            "SAMJUK_SECURITY_FRAUD_ATTEMPT_QUOTE_ID_CREATED_AT": true,
+            "SAMJUK_SECURITY_FRAUD_ATTEMPT_OUTCOME_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "samjuk_security_fraud_signature": {
+        "column": {
+            "signature_id": true,
+            "type": true,
+            "value_hmac": true,
+            "note": true,
+            "expires_at": true,
+            "is_active": true,
+            "created_by": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SAMJUK_SECURITY_FRAUD_SIGNATURE_VALUE_HMAC": true
+        }
+    }
+}

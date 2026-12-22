@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">security_allowlist_form.security_allowlist_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Allowlist Entry</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+
+    <settings>
+        <buttons>
+            <button name="back" class="Magento\Cms\Block\Adminhtml\Page\Edit\BackButton"/>
+            <button name="delete" class="SamJUK\SecurityBase\Block\Adminhtml\Allowlist\Edit\DeleteButton"/>
+            <button name="save" class="SamJUK\SecurityBase\Block\Adminhtml\SaveButton"/>
+        </buttons>
+        <namespace>security_allowlist_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>security_allowlist_form.security_allowlist_form_data_source</dep>
+        </deps>
+    </settings>
+
+    <dataSource name="security_allowlist_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="samjuk_security/allowlist/save"/>
+        </settings>
+        <dataProvider class="SamJUK\SecurityBase\Model\AllowlistDataProvider" name="security_allowlist_form_data_source">
+            <settings>
+                <requestFieldName>allowlist_id</requestFieldName>
+                <primaryFieldName>allowlist_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+
+    <fieldset name="general">
+        <settings>
+            <label translate="true">Entry</label>
+        </settings>
+        <field name="allowlist_id" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <visible>false</visible>
+            </settings>
+        </field>
+        <field name="value" sortOrder="10" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">IP or CIDR</label>
+                <notice translate="true">IPv4 or IPv6, e.g. 203.0.113.7 or 2001:db8::/48. Allowlisted addresses are never blocked or auto-blocked.</notice>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="max_text_length" xsi:type="number">64</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="reason" sortOrder="20" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Reason</label>
+                <validation>
+                    <rule name="max_text_length" xsi:type="number">500</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="is_active" sortOrder="30" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">1</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Active</label>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <prefer>toggle</prefer>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+    </fieldset>
+</form>

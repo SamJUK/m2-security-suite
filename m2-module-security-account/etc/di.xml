@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Customer\Model\AccountManagement">
+        <plugin name="samjuk_security_account_customer_login" type="SamJUK\SecurityAccount\Plugin\CustomerLogin" sortOrder="100"/>
+        <plugin name="samjuk_security_account_password_reset" type="SamJUK\SecurityAccount\Plugin\PasswordReset" sortOrder="100"/>
+        <plugin name="samjuk_security_account_registration" type="SamJUK\SecurityAccount\Plugin\Registration" sortOrder="100"/>
+        <plugin name="samjuk_security_account_password_change" type="SamJUK\SecurityAccount\Plugin\PasswordChange" sortOrder="100"/>
+    </type>
+    <type name="Magento\Security\Model\SecurityManager">
+        <plugin name="samjuk_security_account_core_reset_throttle" type="SamJUK\SecurityAccount\Plugin\CoreResetThrottle" sortOrder="100"/>
+    </type>
+    <type name="Magento\CustomerGraphQl\Model\Resolver\RequestPasswordResetEmail">
+        <plugin name="samjuk_security_account_graphql_password_reset" type="SamJUK\SecurityAccount\Plugin\GraphQlPasswordReset" sortOrder="100"/>
+    </type>
+    <type name="Magento\Integration\Model\CustomerTokenService">
+        <plugin name="samjuk_security_account_customer_token" type="SamJUK\SecurityAccount\Plugin\CustomerToken" sortOrder="100"/>
+    </type>
+    <type name="Magento\Integration\Model\AdminTokenService">
+        <plugin name="samjuk_security_account_admin_token" type="SamJUK\SecurityAccount\Plugin\AdminToken" sortOrder="100"/>
+    </type>
+
+    <type name="SamJUK\SecurityBase\Console\Command\ConfigEffectiveCommand">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="account" xsi:type="object">SamJUK\SecurityAccount\Model\Config</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

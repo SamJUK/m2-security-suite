@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+    <module name="SamJUK_SecurityAccount">
+        <sequence>
+            <module name="SamJUK_SecurityBase"/>
+            <module name="Magento_Backend"/>
+            <module name="Magento_Customer"/>
+            <module name="Magento_Integration"/>
+            <module name="Magento_Security"/>
+            <module name="Magento_User"/>
+        </sequence>
+    </module>
+</config>

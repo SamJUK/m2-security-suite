@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="SamJUK_SecurityBase::config" title="Security Suite Configuration" sortOrder="100"/>
+                        </resource>
+                    </resource>
+                </resource>
+                <resource id="SamJUK_SecurityBase::security" title="Security Suite" sortOrder="100">
+                    <resource id="SamJUK_SecurityBase::setup" title="View Setup and Operational Health" sortOrder="5"/>
+                    <resource id="SamJUK_SecurityBase::diagnostics" title="Download Diagnostics" sortOrder="6"/>
+                    <resource id="SamJUK_SecurityBase::test_alert" title="Send Test Alerts" sortOrder="7"/>
+                    <resource id="SamJUK_SecurityBase::events_view" title="View Security Events" sortOrder="10"/>
+                    <resource id="SamJUK_SecurityBase::blocklist_view" title="View Blocklist" sortOrder="20">
+                        <resource id="SamJUK_SecurityBase::blocklist_manage" title="Manage Blocklist" sortOrder="10"/>
+                    </resource>
+                    <resource id="SamJUK_SecurityBase::scorecard" title="Hardening Scorecard" sortOrder="30"/>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

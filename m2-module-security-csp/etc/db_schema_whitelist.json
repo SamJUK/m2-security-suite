@@ -1,0 +1,96 @@
+{
+    "samjuk_security_csp_origin": {
+        "column": {
+            "origin_id": true,
+            "origin_key": true,
+            "directive": true,
+            "blocked_host": true,
+            "report_count": true,
+            "severity": true,
+            "is_payment_route": true,
+            "signature_hits": true,
+            "sample_document_uri": true,
+            "sample_blocked_uri": true,
+            "sample_source_file": true,
+            "sample_script": true,
+            "status": true,
+            "acknowledged_by": true,
+            "acknowledged_at": true,
+            "first_seen": true,
+            "last_seen": true,
+            "alerted_at": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_CSP_ORIGIN_LAST_SEEN": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SAMJUK_SECURITY_CSP_ORIGIN_ORIGIN_KEY": true
+        }
+    },
+    "samjuk_security_csp_report": {
+        "column": {
+            "report_id": true,
+            "origin_id": true,
+            "document_uri": true,
+            "blocked_uri": true,
+            "source_file": true,
+            "line_number": true,
+            "script_sample": true,
+            "disposition": true,
+            "created_at": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_CSP_REPORT_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_61C546FDE511EFB31D1B50BB2047B38C": true
+        }
+    },
+    "samjuk_security_csp_page_baseline": {
+        "column": {
+            "baseline_id": true,
+            "route": true,
+            "kind": true,
+            "item_key": true,
+            "item": true,
+            "value_hash": true,
+            "preview": true,
+            "status": true,
+            "justification": true,
+            "approved_by": true,
+            "approved_at": true,
+            "first_seen": true,
+            "last_seen": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SAMJUK_SECURITY_CSP_PAGE_BASELINE_ROUTE_KIND_ITEM_KEY": true
+        }
+    },
+    "samjuk_security_csp_script": {
+        "column": {
+            "script_id": true,
+            "route": true,
+            "item_key": true,
+            "kind": true,
+            "src_host": true,
+            "src_path": true,
+            "src_hash": true,
+            "inline_hash": true,
+            "preview": true,
+            "source": true,
+            "status": true,
+            "justification": true,
+            "approved_by": true,
+            "approved_at": true,
+            "first_seen": true,
+            "last_seen": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SAMJUK_SECURITY_CSP_SCRIPT_ROUTE_ITEM_KEY": true
+        }
+    }
+}

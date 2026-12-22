@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="security_webapi_integration_ip_listing_data_source" xsi:type="string">SamJUK\SecurityWebapi\Model\ResourceModel\IntegrationAllowedIp\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="SamJUK\SecurityWebapi\Model\ResourceModel\IntegrationAllowedIp\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">samjuk_security_api_allowed_ips</argument>
+            <argument name="resourceModel" xsi:type="string">SamJUK\SecurityWebapi\Model\ResourceModel\IntegrationAllowedIp</argument>
+        </arguments>
+    </virtualType>
+
+    <type name="SamJUK\SecurityBase\Console\Command\ConfigEffectiveCommand">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="webapi" xsi:type="object">SamJUK\SecurityWebapi\Model\Config</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

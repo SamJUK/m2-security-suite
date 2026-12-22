@@ -1,0 +1,77 @@
+<?php
+
+// Copyright (c) 2026 Sam James. Licensed under the Open Software License version 3.0.
+// SPDX-License-Identifier: OSL-3.0
+
+/** @var \SamJUK\SecurityCsp\Block\Adminhtml\Origins $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$origins = $block->getOrigins();
+$canAcknowledge = $block->canAcknowledge();
+?>
+<div class="samjuk-security-report">
+<h2><?= $escaper->escapeHtml(__('Storefront reporting')) ?></h2>
+<p><?= $escaper->escapeHtml(__('Set the storefront CSP Report URI to this address.')) ?></p>
+<p><code><?= $escaper->escapeHtml($block->getReportUri()) ?></code></p>
+<h2><?= $escaper->escapeHtml(__('Blocked origins')) ?></h2>
+<p><?= $escaper->escapeHtml(__('Reports are grouped by directive and blocked host. Query strings are removed before storage.')) ?></p>
+<?php if (!$origins): ?>
+    <p class="security-empty"><?= $escaper->escapeHtml(__('No CSP reports received yet.')) ?></p>
+<?php else: ?>
+<div class="security-scroll" tabindex="0">
+<table class="data-grid">
+    <thead>
+    <tr>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Severity')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Directive')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Blocked')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Seen on')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Reports')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('First / last seen (UTC)')) ?></th>
+        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Status')) ?></th>
+    </tr>
+    </thead>
+    <tbody>
+    <?php foreach ($origins as $origin): ?>
+        <tr>
+            <td><?= $escaper->escapeHtml($origin['severity']) ?><?= $origin['is_payment_route'] ? ' ' . $escaper->escapeHtml(__('(payment route)')) : '' ?></td>
+            <td><code><?= $escaper->escapeHtml($origin['directive']) ?></code></td>
+            <td>
+                <strong><?= $escaper->escapeHtml($origin['blocked_host']) ?></strong><br>
+                <code><?= $escaper->escapeHtml((string) $origin['sample_blocked_uri']) ?></code>
+                <?php if ($origin['signature_hits']): ?>
+                    <br><?= $escaper->escapeHtml(__('Matches: %1', $origin['signature_hits'])) ?>
+                <?php endif; ?>
+                <?php if ($origin['sample_script']): ?>
+                    <br><?= $escaper->escapeHtml(__('Sample:')) ?> <code><?= $escaper->escapeHtml($origin['sample_script']) ?></code>
+                <?php endif; ?>
+            </td>
+            <td>
+                <?php foreach ($block->getSamples((int) $origin['origin_id']) as $sample): ?>
+                    <code><?= $escaper->escapeHtml((string) $sample['document_uri']) ?></code>
+                    <?php if ($sample['source_file']): ?>
+                        <?= $escaper->escapeHtml(__('from')) ?> <code><?= $escaper->escapeHtml($sample['source_file']) ?><?= $sample['line_number'] ? ':' . (int) $sample['line_number'] : '' ?></code>
+                    <?php endif; ?><br>
+                <?php endforeach; ?>
+            </td>
+            <td><?= (int) $origin['report_count'] ?></td>
+            <td><?= $escaper->escapeHtml($origin['first_seen']) ?><br><?= $escaper->escapeHtml($origin['last_seen']) ?></td>
+            <td>
+                <?php if ($origin['status'] === 'acknowledged'): ?>
+                    <?= $escaper->escapeHtml(__('Acknowledged by %1 at %2', $origin['acknowledged_by'], $origin['acknowledged_at'])) ?>
+                <?php elseif ($canAcknowledge): ?>
+                    <form method="post" action="<?= $escaper->escapeUrl($block->getAcknowledgeUrl()) ?>">
+                        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                        <input type="hidden" name="origin_id" value="<?= (int) $origin['origin_id'] ?>">
+                        <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('Acknowledge')) ?></button>
+                    </form>
+                <?php else: ?>
+                    <?= $escaper->escapeHtml(__('New')) ?>
+                <?php endif; ?>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+</div>
+<?php endif; ?>
+</div>

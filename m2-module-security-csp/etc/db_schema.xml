@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+
+    <table name="samjuk_security_csp_origin" resource="default" engine="innodb"
+           comment="CSP violations aggregated per directive and blocked host">
+        <column xsi:type="int" name="origin_id" unsigned="true" nullable="false" identity="true" comment="Origin ID"/>
+        <column xsi:type="varchar" name="origin_key" nullable="false" length="64" comment="sha256(directive|blocked host)"/>
+        <column xsi:type="varchar" name="directive" nullable="false" length="64" comment="Directive family, e.g. script-src"/>
+        <column xsi:type="varchar" name="blocked_host" nullable="false" length="255" comment="Blocked host or keyword (inline, eval, data)"/>
+        <column xsi:type="int" name="report_count" unsigned="true" nullable="false" default="1" comment="Reports received"/>
+        <column xsi:type="varchar" name="severity" nullable="false" length="10" default="LOW" comment="Severity of the last alert"/>
+        <column xsi:type="smallint" name="is_payment_route" unsigned="true" nullable="false" default="0" comment="Seen on a payment route"/>
+        <column xsi:type="varchar" name="signature_hits" nullable="true" length="255" comment="ContentSignatures ids and skimmer domain matches"/>
+        <column xsi:type="varchar" name="sample_document_uri" nullable="true" length="500" comment="Document URI, query removed"/>
+        <column xsi:type="varchar" name="sample_blocked_uri" nullable="true" length="500" comment="Blocked URI, query removed"/>
+        <column xsi:type="varchar" name="sample_source_file" nullable="true" length="500" comment="Source file, query removed"/>
+        <column xsi:type="varchar" name="sample_script" nullable="true" length="255" comment="script-sample"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="16" default="new" comment="new or acknowledged"/>
+        <column xsi:type="varchar" name="acknowledged_by" nullable="true" length="100" comment="Admin user"/>
+        <column xsi:type="timestamp" name="acknowledged_at" nullable="true" comment="Acknowledged at"/>
+        <column xsi:type="timestamp" name="first_seen" nullable="false" default="CURRENT_TIMESTAMP" comment="First seen"/>
+        <column xsi:type="timestamp" name="last_seen" nullable="false" default="CURRENT_TIMESTAMP" comment="Last seen"/>
+        <column xsi:type="timestamp" name="alerted_at" nullable="true" comment="Last new-origin alert"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="origin_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SAMJUK_SECURITY_CSP_ORIGIN_ORIGIN_KEY">
+            <column name="origin_key"/>
+        </constraint>
+        <index referenceId="SAMJUK_SECURITY_CSP_ORIGIN_LAST_SEEN" indexType="btree">
+            <column name="last_seen"/>
+        </index>
+    </table>
+
+    <table name="samjuk_security_csp_report" resource="default" engine="innodb"
+           comment="Sampled raw CSP reports, at most one per origin per hour">
+        <column xsi:type="int" name="report_id" unsigned="true" nullable="false" identity="true" comment="Report ID"/>
+        <column xsi:type="int" name="origin_id" unsigned="true" nullable="false" comment="Origin ID"/>
+        <column xsi:type="varchar" name="document_uri" nullable="true" length="500" comment="Document URI, query removed"/>
+        <column xsi:type="varchar" name="blocked_uri" nullable="true" length="500" comment="Blocked URI, query removed"/>
+        <column xsi:type="varchar" name="source_file" nullable="true" length="500" comment="Source file, query removed"/>
+        <column xsi:type="int" name="line_number" unsigned="true" nullable="true" comment="Line"/>
+        <column xsi:type="varchar" name="script_sample" nullable="true" length="255" comment="script-sample"/>
+        <column xsi:type="varchar" name="disposition" nullable="true" length="16" comment="enforce or report"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Received at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="report_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SAMJUK_SECURITY_CSP_REPORT_ORIGIN_ID_SAMJUK_SECURITY_CSP_ORIGIN_ORIGIN_ID"
+                    table="samjuk_security_csp_report" column="origin_id"
+                    referenceTable="samjuk_security_csp_origin" referenceColumn="origin_id" onDelete="CASCADE"/>
+        <index referenceId="SAMJUK_SECURITY_CSP_REPORT_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
+
+    <table name="samjuk_security_csp_page_baseline" resource="default" engine="innodb"
+           comment="Scripts, inline scripts, event handlers and security headers seen on scanned pages">
+        <column xsi:type="int" name="baseline_id" unsigned="true" nullable="false" identity="true" comment="Baseline ID"/>
+        <column xsi:type="varchar" name="route" nullable="false" length="255" comment="Scanned path, e.g. /checkout/"/>
+        <column xsi:type="varchar" name="kind" nullable="false" length="16" comment="script, inline, handler or header"/>
+        <column xsi:type="varchar" name="item_key" nullable="false" length="64" comment="sha256(kind|item)"/>
+        <column xsi:type="varchar" name="item" nullable="false" length="500" comment="Script URL, inline hash, handler or header name"/>
+        <column xsi:type="varchar" name="value_hash" nullable="false" length="64" comment="sha256 of the canonical value"/>
+        <column xsi:type="text" name="preview" nullable="true" comment="What the scan saw, clipped"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="16" default="new" comment="new, approved or removed"/>
+        <column xsi:type="text" name="justification" nullable="true" comment="Why the item is on the page"/>
+        <column xsi:type="varchar" name="approved_by" nullable="true" length="100" comment="Approver"/>
+        <column xsi:type="timestamp" name="approved_at" nullable="true" comment="Approved at"/>
+        <column xsi:type="timestamp" name="first_seen" nullable="false" default="CURRENT_TIMESTAMP" comment="First seen"/>
+        <column xsi:type="timestamp" name="last_seen" nullable="false" default="CURRENT_TIMESTAMP" comment="Last seen"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="baseline_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SAMJUK_SECURITY_CSP_PAGE_BASELINE_ROUTE_KIND_ITEM_KEY">
+            <column name="route"/>
+            <column name="kind"/>
+            <column name="item_key"/>
+        </constraint>
+    </table>
+
+    <table name="samjuk_security_csp_script" resource="default" engine="innodb"
+           comment="Payment page script inventory (PCI DSS 6.4.3)">
+        <column xsi:type="int" name="script_id" unsigned="true" nullable="false" identity="true" comment="Script ID"/>
+        <column xsi:type="varchar" name="route" nullable="false" length="255" comment="Path the script was seen on"/>
+        <column xsi:type="varchar" name="item_key" nullable="false" length="64" comment="sha256(kind|item), shared with the page baseline"/>
+        <column xsi:type="varchar" name="kind" nullable="false" length="16" comment="script or inline"/>
+        <column xsi:type="varchar" name="src_host" nullable="true" length="255" comment="Script host"/>
+        <column xsi:type="varchar" name="src_path" nullable="true" length="500" comment="Script path"/>
+        <column xsi:type="varchar" name="src_hash" nullable="true" length="64" comment="sha256 of the src URL, plus body for same-origin scripts"/>
+        <column xsi:type="varchar" name="inline_hash" nullable="true" length="64" comment="sha256 of the inline script shape"/>
+        <column xsi:type="varchar" name="preview" nullable="true" length="500" comment="First characters of an inline script"/>
+        <column xsi:type="varchar" name="source" nullable="false" length="16" default="scan" comment="scan or report"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="16" default="new" comment="new, approved or removed"/>
+        <column xsi:type="text" name="justification" nullable="true" comment="Business or technical justification"/>
+        <column xsi:type="varchar" name="approved_by" nullable="true" length="100" comment="Approver"/>
+        <column xsi:type="timestamp" name="approved_at" nullable="true" comment="Approved at"/>
+        <column xsi:type="timestamp" name="first_seen" nullable="false" default="CURRENT_TIMESTAMP" comment="First seen"/>
+        <column xsi:type="timestamp" name="last_seen" nullable="false" default="CURRENT_TIMESTAMP" comment="Last seen"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="script_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SAMJUK_SECURITY_CSP_SCRIPT_ROUTE_ITEM_KEY">
+            <column name="route"/>
+            <column name="item_key"/>
+        </constraint>
+    </table>
+</schema>

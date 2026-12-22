@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\GraphQl\Controller\GraphQl">
+        <plugin name="samjuk_security_webapi_graphql_guard"
+                type="SamJUK\SecurityWebapi\Plugin\GraphQl\ControllerPlugin"/>
+    </type>
+    <type name="Magento\Framework\GraphQl\Query\QueryProcessor">
+        <plugin name="samjuk_security_webapi_graphql_limits"
+                type="SamJUK\SecurityWebapi\Plugin\GraphQl\QueryProcessorPlugin"/>
+    </type>
+    <type name="Magento\Quote\Api\CartManagementInterface">
+        <plugin name="samjuk_security_webapi_cart_velocity"
+                type="SamJUK\SecurityWebapi\Plugin\Quote\CartCreationPlugin"/>
+    </type>
+</config>

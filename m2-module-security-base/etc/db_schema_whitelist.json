@@ -1,0 +1,98 @@
+{
+    "samjuk_security_events": {
+        "column": {
+            "event_id": true,
+            "event_type": true,
+            "severity": true,
+            "module": true,
+            "entity_type": true,
+            "entity_id": true,
+            "ip_address": true,
+            "user_agent": true,
+            "event_data": true,
+            "message": true,
+            "created_at": true,
+            "prev_hash": true,
+            "event_hash": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_EVENTS_EVENT_TYPE": true,
+            "SAMJUK_SECURITY_EVENTS_SEVERITY": true,
+            "SAMJUK_SECURITY_EVENTS_CREATED_AT": true,
+            "SAMJUK_SECURITY_EVENTS_IP_ADDRESS": true,
+            "SAMJUK_SECURITY_EVENTS_MODULE": true,
+            "SAMJUK_SECURITY_EVENTS_ENTITY_TYPE_ENTITY_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "samjuk_security_blocklist": {
+        "column": {
+            "blocklist_id": true,
+            "type": true,
+            "value": true,
+            "reason": true,
+            "source_module": true,
+            "is_active": true,
+            "created_at": true,
+            "updated_at": true,
+            "expires_at": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_BLOCKLIST_TYPE": true,
+            "SAMJUK_SECURITY_BLOCKLIST_EXPIRES_AT": true,
+            "SAMJUK_SECURITY_BLOCKLIST_IS_ACTIVE": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SAMJUK_SECURITY_BLOCKLIST_TYPE_VALUE": true
+        }
+    },
+    "samjuk_security_allowlist": {
+        "column": {
+            "allowlist_id": true,
+            "type": true,
+            "value": true,
+            "reason": true,
+            "is_active": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SAMJUK_SECURITY_ALLOWLIST_TYPE_VALUE": true
+        }
+    },
+    "samjuk_security_alert_queue": {
+        "column": {
+            "queue_id": true,
+            "event_id": true,
+            "channel": true,
+            "payload": true,
+            "attempts": true,
+            "status": true,
+            "next_attempt_at": true,
+            "created_at": true,
+            "sent_at": true,
+            "last_error": true
+        },
+        "index": {
+            "SAMJUK_SECURITY_ALERT_QUEUE_STATUS_NEXT_ATTEMPT_AT": true,
+            "SAMJUK_SECURITY_ALERT_QUEUE_CHANNEL_STATUS": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "samjuk_security_event_chain": {
+        "column": {
+            "chain_id": true,
+            "last_event_id": true,
+            "last_hash": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}
