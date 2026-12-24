@@ -1,6 +1,6 @@
 # Magento 2 Security Suite
 
-> **Experimental · v0.0.2**
+> **Experimental · 0.0.x**
 > This is an early public release. Try it on a test store before you rely on it.
 > Keep Magento patched and leave blocking off until you've checked the events against real traffic.
 
@@ -17,7 +17,7 @@ If you used a private preview, [read the migration guide](UPGRADING.md) first. S
 From the Magento root, install all eight modules together.
 
 ```sh
-composer require samjuk/m2-security-suite:0.0.2
+composer require 'samjuk/m2-security-suite:~0.0.4'
 bin/magento setup:upgrade
 bin/magento setup:di:compile
 bin/magento cache:clean

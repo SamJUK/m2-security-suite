@@ -52,10 +52,10 @@ If modules were installed in `app/code/SamJUK/`, move the old suite directories 
 Build in a clean release directory with fresh `generated/code` and `generated/metadata` directories.
 Reusing compiled dependency injection metadata from the previous release can prevent Magento CLI commands from loading after constructor changes.
 The public version number is lower than the private release candidates.
-Pin the public version and review Composer's proposed changes before applying them.
+Require the public 0.0.x range and review Composer's proposed changes before applying them.
 
 ```sh
-composer require 'samjuk/m2-security-suite:0.0.2' --no-update
+composer require 'samjuk/m2-security-suite:~0.0.4' --no-update
 composer update 'samjuk/m2-security-suite' 'samjuk/m2-meta-security-suite' 'samjuk/m2-module-security-*' --dry-run
 composer update 'samjuk/m2-security-suite' 'samjuk/m2-meta-security-suite' 'samjuk/m2-module-security-*'
 bin/magento setup:upgrade
