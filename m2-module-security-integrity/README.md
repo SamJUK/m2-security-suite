@@ -66,6 +66,12 @@ The daily scan (`41 3 * * *`) reports every difference as drift and raises an ev
 
 Events are `integrity.file.changed`, `integrity.file.added` and `integrity.file.removed`.
 The first 25 new drifts get individual events, followed by a single `integrity.file.drift_summary` for additional changes.
+Discord groups new drift into one alert per scan at the highest severity.
+It lists up to ten paths, with `+` for additions, `~` for changes and `-` for removals.
+If both Composer files changed in this scan, the alert flags a possible deployment.
+An unchanged pair stays quiet on later scans.
+The Integrity Drift grid keeps every finding.
+
 A change to modification time alone is ignored.
 By default a scan leaves the baseline unchanged.
 See [deploy and review changes](USAGE.md) for the optional Composer exception.

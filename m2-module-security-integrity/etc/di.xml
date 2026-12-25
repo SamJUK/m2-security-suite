@@ -59,4 +59,11 @@
             <argument name="identifierName" xsi:type="string">drift_id</argument>
         </arguments>
     </virtualType>
+    <type name="SamJUK\SecurityBase\Service\Deployment">
+        <arguments>
+            <argument name="actions" xsi:type="array">
+                <item name="composer" xsi:type="object">SamJUK\SecurityIntegrity\Service\ComposerBaseline</item>
+            </argument>
+        </arguments>
+    </type>
 </config>

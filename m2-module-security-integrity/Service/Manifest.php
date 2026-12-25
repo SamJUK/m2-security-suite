@@ -9,6 +9,8 @@ namespace SamJUK\SecurityIntegrity\Service;
 
 use Magento\Framework\App\Filesystem\DirectoryList;
 use SamJUK\SecurityBase\Model\Severity;
+use SamJUK\SecurityBase\Service\Alert\DiscordFileChanges;
+use SamJUK\SecurityBase\Service\AlertService;
 use SamJUK\SecurityIntegrity\Model\Config;
 
 /**
@@ -32,7 +34,8 @@ class Manifest
         private readonly ManifestStore $store,
         private readonly DriftStore $drifts,
         private readonly FileHasher $hasher,
-        private readonly EventLogger $events
+        private readonly EventLogger $events,
+        private readonly AlertService $alerts
     ) {
     }
 
@@ -83,6 +86,11 @@ class Manifest
      */
     public function scan(): array
     {
+        return $this->alerts->groupDiscordFileChanges($this->scanManifest(...));
+    }
+
+    private function scanManifest(?DiscordFileChanges $batch = null): array
+    {
         $result = ['baseline' => true, 'unreadable' => 0, 'changes' => [], 'recorded' => 0, 'deploy' => false, 'rebaselined' => []];
         $baseline = $this->store->all();
         if (!$baseline) {
@@ -110,6 +118,7 @@ class Manifest
                 $managed = array_filter($changes, fn (array $change) => ManifestDiff::isDeployManaged($change['path']));
                 $this->store->replace(array_intersect_key($current, $managed), array_keys($managed));
                 $result['rebaselined'] = array_keys($managed);
+                $batch?->rebaselined(count($managed));
                 $changes = array_diff_key($changes, $managed);
             }
             $this->events->log(
@@ -129,7 +138,7 @@ class Manifest
         }
 
         $result['changes'] = $changes;
-        $result['recorded'] = $this->record($changes);
+        $result['recorded'] = $this->record($changes, $batch);
 
         if ($unreadable) {
             $this->events->log(
@@ -171,7 +180,7 @@ class Manifest
         $this->store->replace($entry !== null ? [$path => $entry] : [], [$path]);
     }
 
-    private function record(array $changes): int
+    private function record(array $changes, ?DiscordFileChanges $batch): int
     {
         $ranked = [];
         foreach ($changes as $change) {
@@ -209,6 +218,7 @@ class Manifest
                 $detail
             );
             $recorded++;
+            $batch?->recorded($change['path'], $change['kind'], $change['severity'], $driftId);
 
             if ($recorded > self::MAX_FILE_EVENTS) {
                 $summarised[] = $change;
