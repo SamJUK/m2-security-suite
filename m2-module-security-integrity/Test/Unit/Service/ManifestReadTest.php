@@ -9,6 +9,7 @@ namespace SamJUK\SecurityIntegrity\Test\Unit\Service;
 
 use Magento\Framework\App\Filesystem\DirectoryList;
 use PHPUnit\Framework\TestCase;
+use SamJUK\SecurityBase\Service\AlertService;
 use SamJUK\SecurityIntegrity\Model\Config;
 use SamJUK\SecurityIntegrity\Service\DriftStore;
 use SamJUK\SecurityIntegrity\Service\EventLogger;
@@ -28,6 +29,8 @@ class ManifestReadTest extends TestCase
         $store = $this->createMock(ManifestStore::class);
         $store->method('all')->willReturn($files);
         $store->expects(self::once())->method('replace')->with($files);
+        $alerts = $this->createStub(AlertService::class);
+        $alerts->method('groupDiscordFileChanges')->willReturnCallback(fn ($scan) => $scan());
         $manifest = new Manifest(
             $this->createStub(Config::class),
             $this->createStub(DirectoryList::class),
@@ -35,7 +38,8 @@ class ManifestReadTest extends TestCase
             $store,
             $this->createStub(DriftStore::class),
             $this->createStub(FileHasher::class),
-            $this->createStub(EventLogger::class)
+            $this->createStub(EventLogger::class),
+            $alerts
         );
         $result = $manifest->scan();
         self::assertSame([], $result['changes']);

@@ -66,3 +66,23 @@ Record the reason for accepting a change or restore the expected content before 
 
 Use the [module guides](README.md#module-guides) for configuration, CLI options and examples.
 See [upgrade and recovery](UPGRADING.md) before rolling back a release.
+
+## Record a release
+
+After a healthy rollout, run this once from a trusted release image with the same database and installation key as cron.
+
+```sh
+bin/magento security:deploy --revision="$IMAGE_REF" --environment=production --refresh=composer
+```
+
+Use an immutable image reference or commit for the revision.
+The command records the revision, environment, CLI actor and updated paths in `suite.deployed`.
+Omit `--refresh` to record the release alone.
+Repeating the current revision and environment does nothing, even if you change the refresh option.
+Rolling back to a different revision counts as another release.
+
+The Composer option updates only watched files with an existing baseline.
+It covers `composer.json`, `composer.lock`, `vendor/composer/installed.json`, `vendor/composer/autoload_classmap.php` and `vendor/composer/autoload_static.php`.
+Verify the image before running it. The command trusts its filesystem and does not verify the image signature.
+Missing or unreadable files in scope fail the command.
+Open findings stay open for [individual review](m2-module-security-integrity/USAGE.md#acknowledge-a-finding).

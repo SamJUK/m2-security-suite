@@ -14,6 +14,8 @@ use SamJUK\SecurityBase\Model\ResourceModel\AlertQueue;
 use SamJUK\SecurityBase\Model\Severity;
 use SamJUK\SecurityBase\Service\Alert\ChannelInterface;
 use SamJUK\SecurityBase\Service\Alert\ChannelPool;
+use SamJUK\SecurityBase\Service\Alert\DiscordFileChanges;
+use SamJUK\SecurityBase\Service\Alert\DiscordMessage;
 use SamJUK\SecurityBase\Service\Alert\Dispatcher;
 use SamJUK\SecurityBase\Service\Alert\EventSnapshot;
 use SamJUK\SecurityBase\Service\Alert\JsonlExporter;
@@ -25,6 +27,8 @@ use SamJUK\SecurityBase\Service\Alert\Throttle;
  */
 class AlertService
 {
+    private ?DiscordFileChanges $fileChanges = null;
+
     public function __construct(
         private readonly Config $config,
         private readonly ChannelPool $channels,
@@ -34,6 +38,38 @@ class AlertService
         private readonly JsonlExporter $jsonl,
         private readonly LoggerInterface $logger
     ) {
+    }
+
+    public function groupDiscordFileChanges(callable $scan): array
+    {
+        try {
+            $channel = $this->channels->get('slack');
+            $group = $channel && $this->config->isEnabled() && $channel->isEnabled()
+                && DiscordMessage::endpoint((string) $this->config->getSlackWebhookUrl()) !== null;
+        } catch (\Throwable $e) {
+            $this->logger->error('[SecurityBase] Discord configuration unavailable: ' . $e->getMessage());
+            $group = false;
+        }
+        if (!$group) {
+            return $scan();
+        }
+
+        $previous = $this->fileChanges;
+        $batch = new DiscordFileChanges();
+        $this->fileChanges = $batch;
+        try {
+            return $scan($batch);
+        } finally {
+            $this->fileChanges = $previous;
+            try {
+                $summary = $batch->summary();
+                if ($summary !== null) {
+                    $this->route($channel, $summary);
+                }
+            } catch (\Throwable $e) {
+                $this->logger->error('[SecurityBase] Discord file alert failed: ' . $e->getMessage());
+            }
+        }
     }
 
     public function processEvent(SecurityEventInterface $event): void
@@ -50,6 +86,9 @@ class AlertService
 
         foreach ($this->channels->all() as $channel) {
             try {
+                if ($channel->getCode() === 'slack' && $this->fileChanges?->collect($snapshot)) {
+                    continue;
+                }
                 $this->route($channel, $snapshot);
             } catch (\Throwable $e) {
                 $this->logger->error(sprintf('[SecurityBase] %s alert failed: %s', $channel->getCode(), $e->getMessage()));

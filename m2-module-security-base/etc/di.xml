@@ -31,6 +31,11 @@
                 type="SamJUK\SecurityBase\Model\BlocklistRepository"/>
 
     <!-- CLI Commands -->
+    <type name="SamJUK\SecurityBase\Console\Command\DeployCommand">
+        <arguments>
+            <argument name="deployment" xsi:type="object">SamJUK\SecurityBase\Service\Deployment\Proxy</argument>
+        </arguments>
+    </type>
     <type name="Magento\Framework\Console\CommandList">
         <arguments>
             <argument name="commands" xsi:type="array">
@@ -46,6 +51,7 @@
                 <item name="samjuk_security_events_verify" xsi:type="object">SamJUK\SecurityBase\Console\Command\EventsVerifyCommand</item>
                 <item name="samjuk_security_events_list" xsi:type="object">SamJUK\SecurityBase\Console\Command\EventsListCommand</item>
                 <item name="samjuk_security_events_tail" xsi:type="object">SamJUK\SecurityBase\Console\Command\EventsTailCommand</item>
+                <item name="samjuk_security_deploy" xsi:type="object">SamJUK\SecurityBase\Console\Command\DeployCommand</item>
                 <item name="samjuk_security_health" xsi:type="object">SamJUK\SecurityBase\Console\Command\HealthCommand</item>
                 <item name="samjuk_security_events_cleanup" xsi:type="object">SamJUK\SecurityBase\Console\Command\EventsCleanupCommand</item>
                 <item name="samjuk_security_hardening_audit" xsi:type="object">SamJUK\SecurityBase\Console\Command\HardeningAuditCommand</item>

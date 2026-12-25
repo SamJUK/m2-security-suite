@@ -61,12 +61,19 @@ class DiscordMessage
         $module = ucfirst($fields['Module']);
         $message = strtr($attachment['text'], ['&amp;' => '&', '&lt;' => '<', '&gt;' => '>']);
 
+        $description = self::line($message, 240);
+        if ($type === 'integrity.file.scan' && str_contains($message, "\n")) {
+            [$heading, $files] = explode("\n", $message, 2);
+            [$title, $module] = explode(' · ', $heading, 2) + [1 => $module];
+            $description = "```diff\n" . str_replace('`', '�', $files) . "\n```";
+        }
+
         return [
             'allowed_mentions' => ['parse' => []],
             'embeds' => [[
                 'author' => ['name' => $author],
                 'title' => self::line($severity . ' · ' . $title, 120),
-                'description' => self::line($message, 240),
+                'description' => $description,
                 'color' => $severity === Severity::HIGH ? 0xf18b24 : hexdec(substr(Severity::getColour($severity), 1)),
                 'footer' => ['text' => self::line($module, 48) . ' · ' . gmdate('H:i', $attachment['ts']) . ' UTC'],
             ]],
